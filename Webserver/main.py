@@ -22,7 +22,7 @@ def allowed_file(filename):
     return '.' in filename and \
            filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
-@app.route('/process-image', methods=['POST'])
+@app.route('/process', methods=['POST'])
 def process_image():
     if 'file' not in request.files:
         return jsonify({"error": "No file in request"}), 400
