@@ -11,8 +11,11 @@ Please list new ADRs here, using the filename format: `NNNN-title.md` (e.g., `00
 
 | ADR Filename                           | Summary               | Status       | Date    |
 | -------------------------------------- | --------------------- | ------------ | ------- |
-| [0001-example.md](0001-example.md)     | Example Log Entry 1   | `Accepted`   | 2025-04 |
-| [0002-example.md](0002-example.md)     | Example Log Entry 2   | `Accepted`   | 2025-04 |
+| [0001-ai-ml.md](0001-ai-ml.md)     | AI Model Choice   | `Accepted`   | 2026-05 |
+| [0002-3d.md](0002-3d.md)     | 3D Technology Choice   | `Accepted`   | 2026-05 |
+| [0003-client-server.md](0003-client-server.md)     | API Technology Choice   | `Accepted`   | 2026-05 |
+| [0004-file-exchange-format.md](0004-file-exchange-format.md)     | File Exchange Format Choice   | `Accepted`   | 2026-05 |
+| [0005-db.md](0005-db.md)     | Database Choice   | `Accepted`   | 2026-05 |
 
 ## How to contribute
 - When a significant architectural or technical decision is made, create a new ADR in this folder.
