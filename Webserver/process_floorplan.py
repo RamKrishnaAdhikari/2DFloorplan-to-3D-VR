@@ -6,6 +6,7 @@ import argparse
 import sys
 import json
 import os
+from image_preprocessing import imagePreprocess
 
 from floortrans.models import get_model
 from floortrans.post_prosessing import split_prediction, get_polygons
@@ -30,18 +31,13 @@ def load_model():
     return model, split
 
 def predict_and_extract(image_path, model, split, max_size=800):
-    image = Image.open(image_path).convert('RGB')
+    image = Image.open(image_path)
 
-    image.thumbnail((max_size, max_size), Image.Resampling.LANCZOS)
-    width, height = image.size
-    print(f"  -> Scaled image to {width}x{height} for prediction...")
-    
-    # transform to tensor
-    transform = transforms.Compose([
-        transforms.ToTensor(),
-    ])
-    img_tensor = transform(image).unsqueeze(0) # batch dimension -> img-count
-    
+    preprocessor = imagePreprocess(image)
+    preprocessor.resize(max_size)
+    preprocessor.remove_transparency()
+    # TODO: add rest
+    img_tensor, height, width = preprocessor.get_processed_tensor()
     with torch.no_grad():
         output = model(img_tensor)
         

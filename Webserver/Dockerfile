@@ -15,7 +15,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --break-system-packages -r requirements.txt
 RUN pip install gdown --no-cache-dir --break-system-packages
 RUN gdown 1gRB7ez1e4H7a9Y09lLqRuna0luZO5VRK --output models/weights.pkl # model from gdrive
-COPY main.py process_floorplan.py ./
+COPY main.py process_floorplan.py image_preprocessing.py ./
 COPY floortrans/ ./floortrans
 
 CMD ["python3", "main.py"]
