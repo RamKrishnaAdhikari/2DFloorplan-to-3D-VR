@@ -45,7 +45,6 @@ class imagePreprocess:
             self.image = background
         else:
             self.image = self.image.convert('RGB')
-        pass
 
     def denoise(self):
         pass
