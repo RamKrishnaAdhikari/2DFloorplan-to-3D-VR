@@ -30,7 +30,7 @@ class imagePreprocess:
             dominant_color = (255, 255, 255) #default to white
             if(colors):
                 colors.sort(key=lambda x: x[0], reverse=True) # sort by frequency
-                for count, i in colors:
+                for _, i in colors:
                     rgb_vals = reduced_palette.getpalette()[i*3:i*3+3] # break down palette to one RGB value
                     if(rgb_vals != [255, 0, 255]): # ignore magenta -> only non-transparent colors
                         dominant_color = rgb_vals
