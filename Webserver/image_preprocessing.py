@@ -1,6 +1,7 @@
 import numpy as np
 from torchvision import transforms
-from PIL import Image
+from PIL import Image, ImageFilter
+import cv2
 
 
 class imagePreprocess:
@@ -47,22 +48,30 @@ class imagePreprocess:
             self.image = self.image.convert('RGB')
 
     def denoise(self):
-        pass
+        cv_img = np.array(self.image)
+        #convert to BGR for OpenCV
+        cv_img = cv_img[:, :, ::-1].copy() 
+
+        cv_denoised = cv2.fastNlMeansDenoisingColored(cv_img, None, 8, 8, 7, 21)
+
+        #convert back to RGB
+        cv_denoised = cv_denoised[:, :, ::-1].copy()
+        self.image = Image.fromarray(cv_denoised)
 
     def get_processed_tensor(self):
         transform = transforms.Compose([
             transforms.ToTensor(),
             transforms.Normalize(mean=[0.5, 0.5, 0.5], std=[0.5, 0.5, 0.5])
         ])
-        img_tensor =  transform(self.image).unsqueeze(0) # batch dimension -> img-count
+        img_tensor = transform(self.image).unsqueeze(0) # batch dimension -> img-count
 
         _, _, height, width = img_tensor.shape # extract dimensions
         return img_tensor, height, width
     
     def pipeline(self):
         self.resize()
-        self.force_black_white()
         self.remove_transparency()
+        self.force_black_white()
         self.denoise()
 
     def save_image_debug(self, path="processed_image.png"):

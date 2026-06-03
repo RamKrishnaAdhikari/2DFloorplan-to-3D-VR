@@ -34,9 +34,10 @@ def predict_and_extract(image_path, model, split, max_size=800):
     image = Image.open(image_path)
 
     preprocessor = imagePreprocess(image)
-    preprocessor.resize(max_size)
+    preprocessor.resize()
     preprocessor.remove_transparency()
-    # TODO: add rest
+    preprocessor.force_black_white()
+    preprocessor.denoise()
     img_tensor, height, width = preprocessor.get_processed_tensor()
     with torch.no_grad():
         output = model(img_tensor)
