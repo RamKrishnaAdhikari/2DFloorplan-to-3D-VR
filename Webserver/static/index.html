@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Floor Plan to VR</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="card">
+    <header class="hero">
+      <h1>Floor Plan to VR</h1>
+      <p class="subtitle">Upload a floorplan image to detect walls, windows and doors.</p>
+    </header>
+
+    <div id="drop-zone">
+      <svg class="drop-icon" viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">
+        <path d="M12 16V4m0 0L7 9m5-5 5 5" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <p id="drop-hint">Drag a floorplan here, or click to browse</p>
+      <p class="drop-sub">PNG or JPG, up to 10&nbsp;MB</p>
+      <input type="file" id="file-input" accept=".png,.jpg,.jpeg" hidden>
+      <button id="browse-btn" type="button" class="btn btn--secondary">Browse</button>
+    </div>
