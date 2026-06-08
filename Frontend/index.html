@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Floorplan Processor</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>Floorplan Analysis System</h1>
+        <p>Upload your floorplan image to convert it into structured JSON data.</p>
+    </header>
+
+    <main>
+        <!-- Upload Section -->
+        <section id="upload-container">
+            <div id="drop-zone">
+                <p>Drag & drop your floorplan here or</p>
+                <button type="button" id="browse-btn">Browse Files</button>
+                <input type="file" id="file-input" accept="image/png, image/jpeg" hidden>
+            </div>
+            
+            <div id="file-preview" class="hidden">
+                <h3>Selected File:</h3>
+                <p id="file-name"></p>
+                <img id="image-preview" src="#" alt="Preview">
+            </div>
+
+            <div id="controls">
+                <button type="button" id="upload-btn" disabled>Upload & Process</button>
+            </div>
+        </section>
+
+        <!-- Processing/Result Section -->
+        <section id="result-container" class="hidden">
+            <div class="status-indicator">
+                <p id="status-text">Processing complete!</p>
+            </div>
+            <div id="json-actions">
+                <button type="button" id="download-btn">Download JSON Result</button>
+            </div>
+            <pre id="json-display"></pre>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Projekt Systementwicklung Grundriss</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
