@@ -25,3 +25,39 @@
       <input type="file" id="file-input" accept=".png,.jpg,.jpeg" hidden>
       <button id="browse-btn" type="button" class="btn btn--secondary">Browse</button>
     </div>
+
+    <div id="file-name"></div>
+
+    <button id="upload-btn" type="button" class="btn btn--primary" disabled>Upload</button>
+
+    <div class="status-row">
+      <span id="spinner" class="spinner" aria-hidden="true" hidden></span>
+      <div id="status" role="status" aria-live="polite"></div>
+    </div>
+
+    <!-- Detection summary, populated and revealed after a successful run. -->
+    <div id="results" hidden>
+      <div class="stat">
+        <span class="stat__count" id="wall-count">0</span>
+        <span class="stat__label">Walls</span>
+      </div>
+      <div class="stat">
+        <span class="stat__count" id="door-count">0</span>
+        <span class="stat__label">Doors</span>
+      </div>
+      <div class="stat">
+        <span class="stat__count" id="window-count">0</span>
+        <span class="stat__label">Windows</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="save-btn" type="button" class="btn btn--secondary" hidden>Save JSON</button>
+      <button id="vr-btn" type="button" class="btn btn--primary" disabled>View in VR</button>
+    </div>
+  </main>
+
+  <script src="/app.upload.js" defer></script>
+  <script src="/app.input.js" defer></script>
+</body>
+</html>
