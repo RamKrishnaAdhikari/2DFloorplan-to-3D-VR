@@ -1,0 +1,138 @@
+using UnityEngine;
+
+public class FPVController : MonoBehaviour
+{
+    [Header("Movement")]
+    [SerializeField] private float walkSpeed = 5f;
+    [SerializeField] private float sprintSpeed = 10f;
+    [SerializeField] private float groundDrag = 5f;
+    [SerializeField] private float jumpForce = 5f;
+    [SerializeField] private float groundDist = 0.4f;
+    [SerializeField] private LayerMask groundLayer;
+
+    [Header("Mouse Look")]
+    [SerializeField] private float mouseSensitivity = 2f;
+    [SerializeField] private float maxLookAngle = 90f;
+
+    [Header("Camera")]
+    [SerializeField] private float fieldOfView = 60f;
+    [SerializeField] private Camera mainCamera;
+
+    [Header("Player Scale")]
+    [SerializeField] private float playerHeightMeters = 1.8f;
+    [SerializeField] private float cameraHeightOffset = 0.93f; // Eye height as fraction of player height (0-1)
+
+    [Header("Ground Check")]
+    [SerializeField] private Transform groundCheckPos;
+    [SerializeField] private float groundCheckOffset = 0.1f;
+
+    private Rigidbody rb;
+    private float xRotation = 0f;
+    private bool isGrounded;
+    private Vector3 moveDirection;
+    private float currentSpeed;
+
+    void Start()
+    {
+        rb = GetComponent<Rigidbody>();
+        if (mainCamera == null)
+            mainCamera = GetComponentInChildren<Camera>();
+
+        if (mainCamera == null)
+        {
+            Debug.LogError("FPVController: No camera found! Make sure there's a Camera as a child of this GameObject.");
+            enabled = false;
+            return;
+        }
+
+        mainCamera.fieldOfView = fieldOfView;
+        Cursor.lockState = CursorLockMode.Locked;
+    }
+
+    void Update()
+    {
+        HandleMouseLook();
+        HandleMovement();
+        HandleJump();
+        UpdateFieldOfView();
+
+        if (Input.GetKeyDown(KeyCode.Escape))
+            Cursor.lockState = CursorLockMode.None;
+        if (Input.GetMouseButtonDown(0))
+            Cursor.lockState = CursorLockMode.Locked;
+    }
+
+    void FixedUpdate()
+    {
+        CheckGrounded();
+        ApplyMovement();
+        ApplyDrag();
+    }
+
+    void HandleMouseLook()
+    {
+        float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity;
+        float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity;
+
+        xRotation -= mouseY;
+        xRotation = Mathf.Clamp(xRotation, -maxLookAngle, maxLookAngle);
+
+        mainCamera.transform.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
+        transform.Rotate(Vector3.up * mouseX);
+    }
+
+    void HandleMovement()
+    {
+        float horizontal = Input.GetAxis("Horizontal");
+        float vertical = Input.GetAxis("Vertical");
+
+        bool isSprinting = Input.GetKey(KeyCode.LeftShift) && isGrounded;
+        currentSpeed = isSprinting ? sprintSpeed : walkSpeed;
+
+        Vector3 forward = transform.forward * vertical;
+        Vector3 right = transform.right * horizontal;
+        moveDirection = (forward + right).normalized;
+    }
+
+    void ApplyMovement()
+    {
+        Vector3 velocity = moveDirection * currentSpeed;
+        velocity.y = rb.linearVelocity.y;
+        rb.linearVelocity = velocity;
+    }
+
+    void ApplyDrag()
+    {
+        if (isGrounded)
+            rb.linearDamping = groundDrag;
+        else
+            rb.linearDamping = 0;
+    }
+
+    void HandleJump()
+    {
+        if (Input.GetKeyDown(KeyCode.Space) && isGrounded)
+        {
+            rb.linearVelocity = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z);
+            rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+        }
+    }
+
+    void CheckGrounded()
+    {
+        float checkDistance = groundDist + groundCheckOffset;
+        if (groundCheckPos == null)
+        {
+            isGrounded = Physics.Raycast(transform.position, Vector3.down, checkDistance, groundLayer);
+        }
+        else
+        {
+            isGrounded = Physics.Raycast(groundCheckPos.position, Vector3.down, checkDistance, groundLayer);
+        }
+    }
+
+    void UpdateFieldOfView()
+    {
+        mainCamera.fieldOfView = fieldOfView;
+    }
+}
