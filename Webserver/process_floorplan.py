@@ -51,6 +51,11 @@ def predict_and_extract(image_path, model, split, max_size=800):
     
     polygons, types, room_polygons, room_types = get_polygons(predictions, threshold, all_opening_types)
     
+    # Filter out any polygons containing NaN values
+    valid_indices = [i for i, poly in enumerate(polygons) if not np.isnan(poly).any()]
+    polygons = polygons[valid_indices] if len(polygons) > 0 else polygons
+    types = [types[i] for i in valid_indices]
+    
     return polygons, types, room_polygons, room_types
 
 def export_to_json(polygons, types, room_polygons, room_types, filename):
@@ -83,59 +88,73 @@ def export_to_json(polygons, types, room_polygons, room_types, filename):
 
     items = []
     for poly, obj_type in zip(polygons, types):
-        minX = int(np.min(poly[:, 0]))
-        minY = int(np.min(poly[:, 1]))
-        maxX = int(np.max(poly[:, 0]))
-        maxY = int(np.max(poly[:, 1]))
-        
-        item_type = "wall"
-        subtype = "exterior"
-        
-        if obj_type['type'] == 'icon':
-            cls_id = obj_type['class']
-            mapped_name = icon_dict.get(cls_id, "unknown")
-            
-            if mapped_name == "window":
-                item_type = "window"
-                subtype = "standard"
-            elif mapped_name == "door":
-                item_type = "door"
-                subtype = "interior_door"
-            else:
-                item_type = "fixed_furniture"
-                subtype = mapped_name
-                if subtype == "sink":
-                    subtype = "kitchen_sink"
-        elif obj_type['type'] == 'wall':
-            if obj_type.get('class') == 8:
-                item_type = "railing"
-                subtype = "standard"
-            else:
-                item_type = "wall"
-                subtype = "exterior"
+        try:
+            # Final safety check for NaN
+            if np.isnan(poly).any():
+                continue
                 
-        items.append({
-            "type": item_type,
-            "subtype": subtype,
-            "minX": minX,
-            "minY": minY,
-            "maxX": maxX,
-            "maxY": maxY
-        })
+            minX = int(np.min(poly[:, 0]))
+            minY = int(np.min(poly[:, 1]))
+            maxX = int(np.max(poly[:, 0]))
+            maxY = int(np.max(poly[:, 1]))
+            
+            item_type = "wall"
+            subtype = "exterior"
+            
+            if obj_type['type'] == 'icon':
+                cls_id = obj_type['class']
+                mapped_name = icon_dict.get(cls_id, "unknown")
+                
+                if mapped_name == "window":
+                    item_type = "window"
+                    subtype = "standard"
+                elif mapped_name == "door":
+                    item_type = "door"
+                    subtype = "interior_door"
+                else:
+                    item_type = "fixed_furniture"
+                    subtype = mapped_name
+                    if subtype == "sink":
+                        subtype = "kitchen_sink"
+            elif obj_type['type'] == 'wall':
+                if obj_type.get('class') == 8:
+                    item_type = "railing"
+                    subtype = "standard"
+                else:
+                    item_type = "wall"
+                    subtype = "exterior"
+                    
+            items.append({
+                "type": item_type,
+                "subtype": subtype,
+                "minX": minX,
+                "minY": minY,
+                "maxX": maxX,
+                "maxY": maxY
+            })
+        except (ValueError, OverflowError):
+            continue
         
     rooms = []
     for room_poly, room_type_info in zip(room_polygons, room_types):
-        bounds = room_poly.bounds
-        cls_id = room_type_info['class']
-        room_name = room_dict.get(cls_id, "room")
-        
-        rooms.append({
-            "room_type": room_name,
-            "minX": int(bounds[0]),
-            "minY": int(bounds[1]),
-            "maxX": int(bounds[2]),
-            "maxY": int(bounds[3])
-        })
+        try:
+            bounds = room_poly.bounds
+            # Check for NaN in bounds
+            if any(np.isnan(b) for b in bounds):
+                continue
+                
+            cls_id = room_type_info['class']
+            room_name = room_dict.get(cls_id, "room")
+            
+            rooms.append({
+                "room_type": room_name,
+                "minX": int(bounds[0]),
+                "minY": int(bounds[1]),
+                "maxX": int(bounds[2]),
+                "maxY": int(bounds[3])
+            })
+        except (ValueError, OverflowError):
+            continue
         
     with open(filename, 'w') as f:
         json.dump({"items": items, "rooms": rooms}, f, indent=4)

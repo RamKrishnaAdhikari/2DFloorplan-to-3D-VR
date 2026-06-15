@@ -1,7 +1,8 @@
 import os
 import subprocess
 import json
-from flask import Flask, jsonify, request
+import sys
+from flask import Flask, request, jsonify
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
@@ -26,12 +27,12 @@ def allowed_file(filename):
 def process_image():
     if 'file' not in request.files:
         return jsonify({"error": "No file in request"}), 400
-    
+
     file = request.files['file']
-    
+
     if file.filename == '':
         return jsonify({"error": "No file selected"}), 400
-    
+
     if file and allowed_file(file.filename):
         filename = secure_filename(file.filename)
         filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
@@ -39,13 +40,13 @@ def process_image():
         output_path = os.path.join(app.config['PROCESSED_FOLDER'], os.path.splitext(filename)[0] + ".json")
         # Start image processing as subprocess
         try:
-            subprocess.run(
-                ['python3', 'process_floorplan.py', filepath, output_path],
+            result = subprocess.run(
+                [sys.executable, 'process_floorplan.py', filepath, output_path],
                 capture_output=True,
                 text=True,
                 check=True
             )
-            
+
             # Read generated JSON file
             json_path = os.path.join(app.config['PROCESSED_FOLDER'], os.path.splitext(filename)[0] + ".json")
             if os.path.exists(json_path):
@@ -54,15 +55,21 @@ def process_image():
                 delete_files(filepath)  # Clean up files after processing
                 return jsonify(data), 201
             else:
-                return jsonify({"error": "Output file not found"}), 500
-                
+                return jsonify({
+                    "error": "Output file not found",
+                    "stdout": result.stdout,
+                    "stderr": result.stderr
+                }), 500
+
         except subprocess.CalledProcessError as e:
             return jsonify({
                 "error": "Processing failed",
-                "details": e.stderr
+                "details": e.stderr,
+                "stdout": e.stdout
             }), 500
-    
+
     return jsonify({"error": "File type not allowed"}), 400
+
 
 def delete_files(filename):
     try:
