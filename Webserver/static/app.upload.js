@@ -128,3 +128,43 @@
   });
 
 
+// Downloads the latest processing result as a JSON file.
+  saveBtn.addEventListener('click', function () {
+    if (!lastResult) {
+      return;
+    }
+
+    const baseName = (
+      stagedFile && stagedFile.name
+        ? stagedFile.name
+        : 'floorplan'
+    ).replace(/\.[^.]+$/, '');
+
+    const blob = new Blob(
+      [JSON.stringify(lastResult, null, 2)],
+      { type: 'application/json' }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${baseName}.json`;
+
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    URL.revokeObjectURL(url);
+  });
+
+  // Placeholder for future VR integration.
+  vrBtn.addEventListener('click', function () {
+    console.log(
+      'VR integration not implemented yet.',
+      sessionStorage.getItem('floorplan:lastResult')?.slice(0, 120)
+    );
+  });
+
+})();
+
