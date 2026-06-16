@@ -49,4 +49,23 @@
     resultsEl.hidden = false;
   }
 
-  
+  // Prepares the UI after a file has been selected.
+  // This function is called by the file-upload module.
+  window.stageFile = function (file) {
+    stagedFile = file;
+    lastResult = null;
+
+    fileNameEl.textContent = file.name;
+
+    uploadBtn.hidden = false;
+    uploadBtn.disabled = false;
+
+    vrBtn.disabled = true;
+    saveBtn.hidden = true;
+
+    resultsEl.hidden = true;
+
+    showSpinner(false);
+    setStatus('');
+  };
+
