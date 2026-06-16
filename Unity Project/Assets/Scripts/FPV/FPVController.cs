@@ -51,19 +51,26 @@ public class FPVController : MonoBehaviour
 
     void Update()
     {
+        // Don't process any input if settings are open or if not in FPV mode
+        if (SettingsUI.IsSettingsOpen() || (GameModeManager.Instance != null && !GameModeManager.Instance.IsFPVMode()))
+            return;
+
         HandleMouseLook();
         HandleMovement();
         HandleJump();
         UpdateFieldOfView();
 
-        if (Input.GetKeyDown(KeyCode.Escape))
-            Cursor.lockState = CursorLockMode.None;
+        // Don't handle ESC here - let SettingsUI handle it
         if (Input.GetMouseButtonDown(0))
             Cursor.lockState = CursorLockMode.Locked;
     }
 
     void FixedUpdate()
     {
+        // Only apply physics if in FPV mode
+        if (GameModeManager.Instance != null && !GameModeManager.Instance.IsFPVMode())
+            return;
+
         CheckGrounded();
         ApplyMovement();
         ApplyDrag();
