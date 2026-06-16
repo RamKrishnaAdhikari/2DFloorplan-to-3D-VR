@@ -69,3 +69,62 @@
     setStatus('');
   };
 
+    // Uploads the selected file to the backend for processing.
+  uploadBtn.addEventListener('click', async function () {
+    if (!stagedFile) {
+      return;
+    }
+
+    uploadBtn.disabled = true;
+    showSpinner(true);
+    setStatus('Processing…');
+
+    try {
+      const fd = new FormData();
+      fd.append('file', stagedFile);
+
+      const res = await fetch('/process', {
+        method: 'POST',
+        body: fd
+      });
+
+      const data = await res.json()
+        .catch(() => ({ error: 'Invalid server response' }));
+
+      showSpinner(false);
+
+      // Processing completed successfully.
+      if (res.status === 201) {
+        lastResult = data;
+
+        sessionStorage.setItem(
+          'floorplan:lastResult',
+          JSON.stringify(data)
+        );
+
+        sessionStorage.setItem(
+          'floorplan:lastFilename',
+          stagedFile.name
+        );
+
+        showCounts(data);
+
+        uploadBtn.hidden = true;
+        saveBtn.hidden = false;
+        vrBtn.disabled = false;
+
+        setStatus('Done.', 'done');
+      } else {
+        // Backend returned an error response.
+        setStatus(data.error || `Error ${res.status}`, 'error');
+        uploadBtn.disabled = false;
+      }
+    } catch (err) {
+      // Request failed before a response was received.
+      showSpinner(false);
+      setStatus('Network error. Please try again.', 'error');
+      uploadBtn.disabled = false;
+    }
+  });
+
+
