@@ -1,3 +1,4 @@
+using System.IO;
 using UnityEngine;
 
 [System.Serializable]
@@ -15,10 +16,11 @@ public class FloorplanData
 
 public class FloorPlanGenerator : MonoBehaviour
 {
-    [Header("Datenquelle")]
+    [Header("Datenquelle (Leer lassen um runtime file zu bestimmen)")]
     [Tooltip("Ziehe hier die .json Datei aus dem Projektfenster hinein")]
     public TextAsset jsonFile;
-
+    private string jsonText;
+    
     [Header("Skalierung (Pixel zu Meter)")]
     [Tooltip("Slider zum Skalieren des Grundrisses in Echtzeit")]
     [Range(0.001f, 0.1f)]
@@ -27,15 +29,30 @@ public class FloorPlanGenerator : MonoBehaviour
     [Header("Wandhöhe (in Metern)")]
     public float wallHeight = 2.8f;
 
+    private string path;
+
+    void Awake()
+    {
+        path = Path.Combine(Application.persistentDataPath, "floorplan.json");
+    }
     void Start()
     {
         if (jsonFile == null)
         {
-            Debug.LogError("Bitte weise dem FloorplanGenerator eine JSON-Datei zu!");
-            return;
+            Debug.Log($"jsonFile wurde leer gelassen. Suche in {Path.Combine(Application.persistentDataPath,"floorplan.json")}");
+            
+            if (File.Exists(path))
+            {
+                jsonText = File.ReadAllText(path);
+                Debug.Log($"Used json: {jsonText}");
+            }
+            else
+                Debug.LogError($"Couldn't find {path}");
         }
+        else
+            jsonText = jsonFile.text;
 
-        FloorplanData data = JsonUtility.FromJson<FloorplanData>(jsonFile.text);
+        FloorplanData data = JsonUtility.FromJson<FloorplanData>(jsonText);
         Generate3D(data);
     }
 
