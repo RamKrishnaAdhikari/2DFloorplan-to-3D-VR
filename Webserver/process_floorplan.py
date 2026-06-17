@@ -51,31 +51,113 @@ def predict_and_extract(image_path, model, split, max_size=800):
     
     polygons, types, room_polygons, room_types = get_polygons(predictions, threshold, all_opening_types)
     
-    return polygons, types
-
-def export_to_json(polygons, types, filename):
-    items = []
-    icon_dict = {1: "window", 2: "door"}
+    # Filter out any polygons containing NaN values
+    valid_indices = [i for i, poly in enumerate(polygons) if not np.isnan(poly).any()]
+    polygons = polygons[valid_indices] if len(polygons) > 0 else polygons
+    types = [types[i] for i in valid_indices]
     
+    return polygons, types, room_polygons, room_types
+
+def export_to_json(polygons, types, room_polygons, room_types, filename):
+    icon_dict = {
+        1: "window", 
+        2: "door",
+        3: "closet",
+        4: "electrical_appliance",
+        5: "toilet",
+        6: "sink",
+        7: "saunabench",
+        8: "fireplace",
+        9: "bathtub",
+        10: "chimney"
+    }
+    
+    room_dict = {
+        1: "outdoor",
+        2: "wall",
+        3: "kitchen",
+        4: "living_room",
+        5: "bedroom",
+        6: "bath",
+        7: "entry",
+        8: "railing",
+        9: "storage",
+        10: "garage",
+        11: "room"
+    }
+
+    items = []
     for poly, obj_type in zip(polygons, types):
-        coords = []
-        for pt in poly:
-            coords.append(int(pt[0]))
-            coords.append(int(pt[1]))
-            
-        name = "wall"
-        if obj_type['type'] == 'icon':
-            cls_id = obj_type['class']
-            if cls_id in icon_dict:
-                name = icon_dict[cls_id]
+        try:
+            # Final safety check for NaN
+            if np.isnan(poly).any():
+                continue
                 
-        items.append({
-            "type": name,
-            "points": coords
-        })
+            minX = int(np.min(poly[:, 0]))
+            minY = int(np.min(poly[:, 1]))
+            maxX = int(np.max(poly[:, 0]))
+            maxY = int(np.max(poly[:, 1]))
+            
+            item_type = "wall"
+            subtype = "exterior"
+            
+            if obj_type['type'] == 'icon':
+                cls_id = obj_type['class']
+                mapped_name = icon_dict.get(cls_id, "unknown")
+                
+                if mapped_name == "window":
+                    item_type = "window"
+                    subtype = "standard"
+                elif mapped_name == "door":
+                    item_type = "door"
+                    subtype = "interior_door"
+                else:
+                    item_type = "fixed_furniture"
+                    subtype = mapped_name
+                    if subtype == "sink":
+                        subtype = "kitchen_sink"
+            elif obj_type['type'] == 'wall':
+                if obj_type.get('class') == 8:
+                    item_type = "railing"
+                    subtype = "standard"
+                else:
+                    item_type = "wall"
+                    subtype = "exterior"
+                    
+            items.append({
+                "type": item_type,
+                "subtype": subtype,
+                "minX": minX,
+                "minY": minY,
+                "maxX": maxX,
+                "maxY": maxY
+            })
+        except (ValueError, OverflowError):
+            continue
+        
+    rooms = []
+    for room_poly, room_type_info in zip(room_polygons, room_types):
+        try:
+            bounds = room_poly.bounds
+            # Check for NaN in bounds
+            if any(np.isnan(b) for b in bounds):
+                continue
+                
+            cls_id = room_type_info['class']
+            room_name = room_dict.get(cls_id, "room")
+            
+            rooms.append({
+                "room_type": room_name,
+                "minX": int(bounds[0]),
+                "minY": int(bounds[1]),
+                "maxX": int(bounds[2]),
+                "maxY": int(bounds[3])
+            })
+        except (ValueError, OverflowError):
+            continue
         
     with open(filename, 'w') as f:
-        json.dump({"items": items}, f, indent=4)
+        json.dump({"items": items, "rooms": rooms}, f, indent=4)
     print(f"\nSuccess: Data saved to '{filename}'.")
 
 if __name__ == "__main__":
@@ -94,9 +176,9 @@ if __name__ == "__main__":
         
     print(f"Processing image: {args.image_path}")
     try:
-        polygons, types = predict_and_extract(args.image_path, model, split)
-        export_to_json(polygons, types, args.output_path)
-        print(f"Successfully processed. {len(polygons)} objects detected.")
+        polygons, types, room_polygons, room_types = predict_and_extract(args.image_path, model, split)
+        export_to_json(polygons, types, room_polygons, room_types, args.output_path)
+        print(f"Successfully processed. {len(polygons)} objects and {len(room_polygons)} rooms detected.")
     except Exception as e:
         print(f"Error during image processing: {e}")
         sys.exit(1)

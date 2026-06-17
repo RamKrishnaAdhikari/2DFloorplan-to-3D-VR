@@ -1,7 +1,8 @@
 import os
 import subprocess
 import json
-from flask import Flask, jsonify, request
+import sys
+from flask import Flask, request, jsonify
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__, static_folder="static", static_url_path="")
@@ -38,6 +39,7 @@ def process_image():
     if file.filename == "":
         return jsonify({"error": "No file selected"}), 400
 
+
     if file and allowed_file(file.filename):
         filename = secure_filename(file.filename)
         filepath = os.path.join(app.config["UPLOAD_FOLDER"], filename)
@@ -53,6 +55,7 @@ def process_image():
                 text=True,
                 check=True,
             )
+
 
             # Read generated JSON file
             json_path = os.path.join(
@@ -70,6 +73,7 @@ def process_image():
             return jsonify({"error": "Processing failed", "details": e.stderr}), 500
 
     return jsonify({"error": "File type not allowed"}), 400
+
 
 
 def delete_files(filename):
