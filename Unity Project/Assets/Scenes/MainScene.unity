@@ -2251,7 +2251,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b8ccff177dba79d4db3ac9e0078ec91a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FloorPlanGenerator
-  jsonFile: {fileID: 0}
+  jsonFile: {fileID: 4900000, guid: 534f0d5b12c650948a4d694747114951, type: 3}
   scale: 0.0321
   wallHeight: 4
 --- !u!1 &1711955982
