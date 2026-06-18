@@ -215,12 +215,33 @@ public class MinimapSystem : MonoBehaviour
         }
     }
 
+    private Camera GetActivePlayerCamera()
+    {
+        Camera cam = Camera.main;
+        if (cam != null && cam.gameObject.activeInHierarchy && cam.isActiveAndEnabled && cam != minimapCamera)
+        {
+            return cam;
+        }
+
+        Camera[] cameras = FindObjectsByType<Camera>(FindObjectsSortMode.None);
+        foreach (Camera c in cameras)
+        {
+            if (c != minimapCamera && c.gameObject.activeInHierarchy && c.isActiveAndEnabled)
+            {
+                return c;
+            }
+        }
+
+        return null;
+    }
+
     private void Update()
     {
         // 1. Follow Player position and rotate arrow
-        if (Camera.main != null && minimapCamera != null && playerArrowRect != null)
+        Camera activeCam = GetActivePlayerCamera();
+        if (activeCam != null && minimapCamera != null && playerArrowRect != null)
         {
-            Transform mainCamTransform = Camera.main.transform;
+            Transform mainCamTransform = activeCam.transform;
             Vector3 targetPos = mainCamTransform.position;
             
             // Camera stays high above player, following X & Z
