@@ -142,4 +142,18 @@ public class FPVController : MonoBehaviour
     {
         mainCamera.fieldOfView = fieldOfView;
     }
+
+    // Getter methods for settings
+    public float GetWalkSpeed() => walkSpeed;
+    public float GetSprintSpeed() => sprintSpeed;
+    public float GetMouseSensitivity() => mouseSensitivity;
+    public float GetFieldOfView() => fieldOfView;
+    public float GetJumpForce() => jumpForce;
+
+    // Setter methods for settings
+    public void SetWalkSpeed(float value) => walkSpeed = Mathf.Max(0.1f, value);
+    public void SetSprintSpeed(float value) => sprintSpeed = Mathf.Max(0.1f, value);
+    public void SetMouseSensitivity(float value) => mouseSensitivity = Mathf.Max(0.1f, value);
+    public void SetFieldOfView(float value) => fieldOfView = Mathf.Clamp(value, 30f, 120f);
+    public void SetJumpForce(float value) => jumpForce = Mathf.Max(0.1f, value);
 }

@@ -5,13 +5,29 @@ using UnityEngine;
 public class FloorplanItem
 {
     public string type;
-    public int[] points;
+    public string subtype;
+    public int minX;
+    public int maxX;
+    public int minY;
+    public int maxY;
+    public int[] points; // Kept for backwards compatibility during transition
+}
+
+[System.Serializable]
+public class FloorplanRoom
+{
+    public string room_type;
+    public int minX;
+    public int maxX;
+    public int minY;
+    public int maxY;
 }
 
 [System.Serializable]
 public class FloorplanData
 {
     public FloorplanItem[] items;
+    public FloorplanRoom[] rooms;
 }
 
 public class FloorPlanGenerator : MonoBehaviour
@@ -58,34 +74,24 @@ public class FloorPlanGenerator : MonoBehaviour
 
     void Generate3D(FloorplanData data)
     {
+        // Generate items (walls, windows, doors)
         foreach (var item in data.items)
         {
-            // Bounding-Box
-            float minX = float.MaxValue, maxX = float.MinValue;
-            float minY = float.MaxValue, maxY = float.MinValue;
+            if (item == null) continue;
 
-            for (int i = 0; i < 4; i++)
-            {
-                float px = item.points[i * 2];
-                float py = item.points[i * 2 + 1];
-                if (px < minX) minX = px;
-                if (px > maxX) maxX = px;
-                if (py < minY) minY = py;
-                if (py > maxY) maxY = py;
-            }
-
-            float width = maxX - minX;
-            float depth = maxY - minY;
-            float centerX = minX + width / 2f; //centerpoint
+            // Use new structure: minX, maxX, minY, maxY
+            float width = item.maxX - item.minX;
+            float depth = item.maxY - item.minY;
+            float centerX = item.minX + width / 2f; //centerpoint
 
             // y-axis to z-axis in 3D
-            float centerZ = -(minY + depth / 2f);
+            float centerZ = -(item.minY + depth / 2f);
 
             GameObject obj = GameObject.CreatePrimitive(PrimitiveType.Cube);
             obj.transform.parent = this.transform; //parent for scale slider
             obj.name = item.type;
 
-            // Add tag to the object
+            // Add tags: type tag
             obj.tag = item.type;
 
             float currentHeight = wallHeight;
@@ -139,6 +145,45 @@ public class FloorPlanGenerator : MonoBehaviour
                 {
                     DestroyImmediate(col);
                 }
+            }
+        }
+
+        // Generate rooms (if available in JSON)
+        if (data.rooms != null)
+        {
+            foreach (var room in data.rooms)
+            {
+                if (room == null) continue;
+
+                float width = room.maxX - room.minX;
+                float depth = room.maxY - room.minY;
+                float centerX = room.minX + width / 2f;
+                float centerZ = -(room.minY + depth / 2f);
+
+                GameObject roomObj = new GameObject(room.room_type);
+                roomObj.transform.parent = this.transform;
+                roomObj.transform.localPosition = new Vector3(centerX, 0, centerZ);
+                roomObj.transform.localScale = new Vector3(width, 0.1f, depth);
+
+                // Add room tag
+                roomObj.tag = room.room_type;
+
+                // Add a simple renderer for visualization
+                MeshFilter mf = roomObj.AddComponent<MeshFilter>();
+                MeshRenderer mr = roomObj.AddComponent<MeshRenderer>();
+                mr.material = new Material(Shader.Find("Standard"));
+                
+                // Color code rooms
+                Color roomColor = Color.white;
+                switch (room.room_type)
+                {
+                    case "kitchen": roomColor = new Color(1f, 0.8f, 0f); break;
+                    case "living_room": roomColor = new Color(0.8f, 0.6f, 0.4f); break;
+                    case "bedroom": roomColor = new Color(0.7f, 0.7f, 1f); break;
+                    case "bath": roomColor = new Color(0.4f, 0.8f, 1f); break;
+                    default: roomColor = new Color(0.9f, 0.9f, 0.9f); break;
+                }
+                mr.material.color = roomColor;
             }
         }
     }
