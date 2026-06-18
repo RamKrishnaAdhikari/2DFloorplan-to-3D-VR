@@ -498,6 +498,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: XR Interaction Simulator
       objectReference: {fileID: 0}
+    - target: {fileID: 8135023674665499069, guid: 58d0a4ac86f2348deb02f3880c71378e, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8518324294302271954, guid: 58d0a4ac86f2348deb02f3880c71378e, type: 3}
       propertyPath: m_LocalPosition.x
       value: 1.31277
@@ -679,7 +683,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &840179899
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1272,7 +1276,7 @@ GameObject:
   - component: {fileID: 1316284247}
   m_Layer: 0
   m_Name: Player
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2251,9 +2255,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b8ccff177dba79d4db3ac9e0078ec91a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FloorPlanGenerator
-  jsonFile: {fileID: 4900000, guid: 534f0d5b12c650948a4d694747114951, type: 3}
-  scale: 0.0321
-  wallHeight: 4
+  jsonFile: {fileID: 0}
+  scale: 0.0265
+  wallHeight: 3
+  windowHeightRatio: 0.4
+  windowBottomRatio: 0.3
+  doorHeightRatio: 0.75
 --- !u!1 &1711955982
 GameObject:
   m_ObjectHideFlags: 0

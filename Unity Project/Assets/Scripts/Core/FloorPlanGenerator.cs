@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
@@ -10,7 +11,7 @@ public class FloorplanItem
     public int maxX;
     public int minY;
     public int maxY;
-    public int[] points; // Kept for backwards compatibility during transition
+    public int[] points;
 }
 
 [System.Serializable]
@@ -36,14 +37,20 @@ public class FloorPlanGenerator : MonoBehaviour
     [Tooltip("Ziehe hier die .json Datei aus dem Projektfenster hinein")]
     public TextAsset jsonFile;
     private string jsonText;
-    
-    [Header("Skalierung (Pixel zu Meter)")]
-    [Tooltip("Slider zum Skalieren des Grundrisses in Echtzeit")]
-    [Range(0.001f, 0.1f)]
-    public float scale = 0.02f; //50 Pixel = 1 Meter (increased from 0.01)
 
-    [Header("Wandhöhe (in Metern)")]
+    [Header("Skalierung (Pixel zu Meter)")]
+    [Range(0.001f, 0.1f)]
+    public float scale = 0.02f;
+
+    [Header("Wandhoehe (in Metern)")]
     public float wallHeight = 2.8f;
+
+    [Header("Fenster-Einstellungen")]
+    [Range(0f, 1f)] public float windowHeightRatio = 0.4f;
+    [Range(0f, 1f)] public float windowBottomRatio  = 0.3f;
+
+    [Header("Tuer-Einstellungen")]
+    [Range(0f, 1f)] public float doorHeightRatio = 0.75f;
 
     private string path;
 
@@ -51,19 +58,22 @@ public class FloorPlanGenerator : MonoBehaviour
     {
         path = Path.Combine(Application.persistentDataPath, "floorplan.json");
     }
+
     void Start()
     {
         if (jsonFile == null)
         {
-            Debug.Log($"jsonFile wurde leer gelassen. Suche in {Path.Combine(Application.persistentDataPath,"floorplan.json")}");
-            
+            Debug.Log($"jsonFile leer. Suche in {path}");
             if (File.Exists(path))
             {
                 jsonText = File.ReadAllText(path);
                 Debug.Log($"Used json: {jsonText}");
             }
             else
+            {
                 Debug.LogError($"Couldn't find {path}");
+                return;
+            }
         }
         else
             jsonText = jsonFile.text;
@@ -74,123 +84,244 @@ public class FloorPlanGenerator : MonoBehaviour
 
     void Generate3D(FloorplanData data)
     {
-        // Generate items (walls, windows, doors)
+        var openings = new List<FloorplanItem>();
+        var walls    = new List<FloorplanItem>();
+
         foreach (var item in data.items)
         {
             if (item == null) continue;
+            if (item.type == "door" || item.type == "window")
+                openings.Add(item);
+            else if (item.type == "wall")
+                walls.Add(item);
+        }
+        
+        foreach (var wall in walls)
+        {
+            var wallOpenings = FindOverlappingOpenings(wall, openings);
+            if (wallOpenings.Count == 0)
+                SpawnSegmentIfValid(wall.minX, wall.maxX, wall.minY, wall.maxY, 0, wallHeight);
+            else
+                SpawnWallWithOpenings(wall, wallOpenings);
+        }
+        
+        foreach (var opening in openings)
+        {
+            if (opening.type == "window")
+                SpawnWindow(opening);
+            else if (opening.type == "door")
+                SpawnDoor(opening);
+        }
+        
+        if (data.rooms != null)
+            foreach (var room in data.rooms)
+                if (room != null) SpawnRoom(room);
+    }
+    
+    List<FloorplanItem> FindOverlappingOpenings(FloorplanItem wall, List<FloorplanItem> openings)
+    {
+        var result = new List<FloorplanItem>();
+        foreach (var o in openings)
+        {
+            if (o.minX < wall.maxX && o.maxX > wall.minX &&
+                o.minY < wall.maxY && o.maxY > wall.minY)
+                result.Add(o);
+        }
+        return result;
+    }
+    
 
-            // Use new structure: minX, maxX, minY, maxY
-            float width = item.maxX - item.minX;
-            float depth = item.maxY - item.minY;
-            float centerX = item.minX + width / 2f; //centerpoint
+    void SpawnWallWithOpenings(FloorplanItem wall, List<FloorplanItem> openings)
+    {
+        bool isHorizontal = (wall.maxX - wall.minX) > (wall.maxY - wall.minY);
 
-            // y-axis to z-axis in 3D
-            float centerZ = -(item.minY + depth / 2f);
-
-            GameObject obj = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            obj.transform.parent = this.transform; //parent for scale slider
-            obj.name = item.type;
-
-            // Add tags: type tag
-            obj.tag = item.type;
-
-            float currentHeight = wallHeight;
-            float yPos = currentHeight / 2f;
-            Color color = Color.white;
-
-            // color and height based on type
-            if (item.type == "wall")
+        if (isHorizontal)
+        {
+            // Alle belegten X-Bereiche sammeln und sortieren
+            var cuts = new List<(int min, int max)>();
+            foreach (var o in openings)
+                cuts.Add((Mathf.Max(o.minX, wall.minX), Mathf.Min(o.maxX, wall.maxX)));
+            cuts.Sort((a, b) => a.min.CompareTo(b.min));
+            
+            int cursor = wall.minX;
+            foreach (var cut in cuts)
             {
-                color = Color.gray;
+                SpawnSegmentIfValid(cursor, cut.min, wall.minY, wall.maxY, 0, wallHeight);
+                cursor = cut.max;
             }
-            else if (item.type == "window")
+            SpawnSegmentIfValid(cursor, wall.maxX, wall.minY, wall.maxY, 0, wallHeight);
+            
+            foreach (var o in openings)
             {
-                color = new Color(0.2f, 0.6f, 1f);
-                currentHeight = wallHeight * 0.4f; // window is more flat
-                yPos = wallHeight * 0.5f;          // center of wall
-            }
-            else if (item.type == "door")
-            {
-                color = new Color(1f, 0.3f, 0.3f);
-                currentHeight = wallHeight * 0.75f;
-                yPos = currentHeight / 2f;
-            }
+                int oMinX = Mathf.Max(o.minX, wall.minX);
+                int oMaxX = Mathf.Min(o.maxX, wall.maxX);
+                float topOfOpening = (o.type == "door")
+                    ? wallHeight * doorHeightRatio
+                    : wallHeight * (windowBottomRatio + windowHeightRatio);
 
-            // transform pixel dimensions to world units (meters) and position
-            obj.transform.localScale = new Vector3(width, currentHeight, depth);
-            obj.transform.localPosition = new Vector3(centerX, yPos, centerZ);
-
-            obj.GetComponent<Renderer>().material.color = color;
-
-            // Add Rigidbody for proper collision
-            Rigidbody rb = obj.AddComponent<Rigidbody>();
-            rb.isKinematic = true;
-            rb.constraints = RigidbodyConstraints.FreezeAll;
-            rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
-
-            // Ensure BoxCollider is properly configured
-            BoxCollider collider = obj.GetComponent<BoxCollider>();
-            if (collider != null)
-            {
-                collider.center = Vector3.zero;
-                collider.size = Vector3.one; // Size is handled by localScale
-                collider.isTrigger = false; // Make sure it's NOT a trigger
-            }
-
-            // Remove any Collider components that are triggers
-            Collider[] allColliders = obj.GetComponents<Collider>();
-            foreach (Collider col in allColliders)
-            {
-                if (col != collider && col.isTrigger)
-                {
-                    DestroyImmediate(col);
-                }
+                SpawnSegmentIfValid(oMinX, oMaxX, wall.minY, wall.maxY, topOfOpening, wallHeight);
+                if (o.type == "window")
+                    SpawnSegmentIfValid(oMinX, oMaxX, wall.minY, wall.maxY, 0, wallHeight * windowBottomRatio);
             }
         }
-
-        // Generate rooms (if available in JSON)
-        if (data.rooms != null)
+        else
         {
-            foreach (var room in data.rooms)
+            var cuts = new List<(int min, int max)>();
+            foreach (var o in openings)
+                cuts.Add((Mathf.Max(o.minY, wall.minY), Mathf.Min(o.maxY, wall.maxY)));
+            cuts.Sort((a, b) => a.min.CompareTo(b.min));
+
+            int cursor = wall.minY;
+            foreach (var cut in cuts)
             {
-                if (room == null) continue;
+                SpawnSegmentIfValid(wall.minX, wall.maxX, cursor, cut.min, 0, wallHeight);
+                cursor = cut.max;
+            }
+            SpawnSegmentIfValid(wall.minX, wall.maxX, cursor, wall.maxY, 0, wallHeight);
 
-                float width = room.maxX - room.minX;
-                float depth = room.maxY - room.minY;
-                float centerX = room.minX + width / 2f;
-                float centerZ = -(room.minY + depth / 2f);
+            foreach (var o in openings)
+            {
+                int oMinY = Mathf.Max(o.minY, wall.minY);
+                int oMaxY = Mathf.Min(o.maxY, wall.maxY);
+                float topOfOpening = (o.type == "door")
+                    ? wallHeight * doorHeightRatio
+                    : wallHeight * (windowBottomRatio + windowHeightRatio);
 
-                GameObject roomObj = new GameObject(room.room_type);
-                roomObj.transform.parent = this.transform;
-                roomObj.transform.localPosition = new Vector3(centerX, 0, centerZ);
-                roomObj.transform.localScale = new Vector3(width, 0.1f, depth);
-
-                // Add room tag
-                roomObj.tag = room.room_type;
-
-                // Add a simple renderer for visualization
-                MeshFilter mf = roomObj.AddComponent<MeshFilter>();
-                MeshRenderer mr = roomObj.AddComponent<MeshRenderer>();
-                mr.material = new Material(Shader.Find("Standard"));
-                
-                // Color code rooms
-                Color roomColor = Color.white;
-                switch (room.room_type)
-                {
-                    case "kitchen": roomColor = new Color(1f, 0.8f, 0f); break;
-                    case "living_room": roomColor = new Color(0.8f, 0.6f, 0.4f); break;
-                    case "bedroom": roomColor = new Color(0.7f, 0.7f, 1f); break;
-                    case "bath": roomColor = new Color(0.4f, 0.8f, 1f); break;
-                    default: roomColor = new Color(0.9f, 0.9f, 0.9f); break;
-                }
-                mr.material.color = roomColor;
+                SpawnSegmentIfValid(wall.minX, wall.maxX, oMinY, oMaxY, topOfOpening, wallHeight);
+                if (o.type == "window")
+                    SpawnSegmentIfValid(wall.minX, wall.maxX, oMinY, oMaxY, 0, wallHeight * windowBottomRatio);
             }
         }
     }
+    
+
+    void SpawnSegmentIfValid(int minX, int maxX, int minY, int maxY,
+                             float yBot, float yTop)
+    {
+        if (maxX <= minX || maxY <= minY || yTop <= yBot) return;
+
+        float w  = maxX - minX;
+        float d  = maxY - minY;
+        float h  = yTop - yBot;
+        float cx = minX + w / 2f;
+        float cz = -(minY + d / 2f);
+        float cy = yBot + h / 2f;
+
+        GameObject obj = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        obj.transform.parent        = this.transform;
+        obj.name                    = "wall_segment";
+        obj.tag                     = "wall";
+        obj.transform.localScale    = new Vector3(w, h, d);
+        obj.transform.localPosition = new Vector3(cx, cy, cz);
+        obj.GetComponent<Renderer>().material.color = Color.gray;
+
+        var rb = obj.AddComponent<Rigidbody>();
+        rb.isKinematic = true;
+        rb.constraints = RigidbodyConstraints.FreezeAll;
+        rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
+
+        var col = obj.GetComponent<BoxCollider>();
+        if (col != null)
+        {
+            col.center  = Vector3.zero;
+            col.size    = Vector3.one;
+            col.isTrigger = false;
+        }
+    }
+
+    void SpawnWindow(FloorplanItem item)
+    {
+        float w  = item.maxX - item.minX;
+        float d  = item.maxY - item.minY;
+        float cx = item.minX + w / 2f;
+        float cz = -(item.minY + d / 2f);
+
+        float winH   = wallHeight * windowHeightRatio;
+        float winBot = wallHeight * windowBottomRatio;
+        float cy     = winBot + winH / 2f;
+
+        GameObject obj = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        obj.transform.parent        = this.transform;
+        obj.name                    = "window";
+        obj.tag                     = "window";
+        obj.transform.localScale    = new Vector3(w, winH, d);
+        obj.transform.localPosition = new Vector3(cx, cy, cz);
+
+        var mat = new Material(Shader.Find("Standard"));
+        mat.color = new Color(0.3f, 0.7f, 1f, 0.25f);
+        mat.SetFloat("_Mode", 3);
+        mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        mat.SetInt("_ZWrite", 0);
+        mat.EnableKeyword("_ALPHABLEND_ON");
+        mat.renderQueue = 3000;
+        obj.GetComponent<Renderer>().material = mat;
+    }
+    
+    void SpawnDoor(FloorplanItem item)
+    {
+        float w  = item.maxX - item.minX;
+        float d  = item.maxY - item.minY;
+        float cz = -(item.minY + d / 2f);
+
+        float doorH = wallHeight * doorHeightRatio;
+
+        // Pivot am linken Rand der Tür
+        GameObject pivot = new GameObject("Door_Pivot");
+        pivot.transform.parent        = this.transform;
+        pivot.transform.localPosition = new Vector3(item.minX, 0, cz);
+        
+        GameObject doorPanel = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        doorPanel.transform.parent        = pivot.transform;
+        doorPanel.name                    = "door_panel";
+        doorPanel.tag                     = "door";
+        doorPanel.transform.localScale    = new Vector3(w, doorH, Mathf.Max(d, 4f));
+        doorPanel.transform.localPosition = new Vector3(w / 2f, doorH / 2f, 0);
+
+        var mat = new Material(Shader.Find("Standard"));
+        mat.color = new Color(0.6f, 0.4f, 0.2f);
+        doorPanel.GetComponent<Renderer>().material = mat;
+
+        var rb = doorPanel.AddComponent<Rigidbody>();
+        rb.isKinematic = true;
+        rb.constraints = RigidbodyConstraints.FreezeAll;
+
+        //TODO: Door controls via 
+        //pivot.AddComponent<DoorController>() oder so
+    }
+
+    
+    void SpawnRoom(FloorplanRoom room)
+    {
+        float w  = room.maxX - room.minX;
+        float d  = room.maxY - room.minY;
+        float cx = room.minX + w / 2f;
+        float cz = -(room.minY + d / 2f);
+
+        GameObject roomObj = new GameObject(room.room_type);
+        roomObj.transform.parent        = this.transform;
+        roomObj.transform.localPosition = new Vector3(cx, 0, cz);
+        roomObj.transform.localScale    = new Vector3(w, 0.1f, d);
+
+        roomObj.AddComponent<MeshFilter>();
+        var mr  = roomObj.AddComponent<MeshRenderer>();
+        mr.material = new Material(Shader.Find("Standard"));
+
+        Color c = room.room_type switch
+        {
+            "kitchen"     => new Color(1f,   0.8f, 0f),
+            "living_room" => new Color(0.8f, 0.6f, 0.4f),
+            "bedroom"     => new Color(0.7f, 0.7f, 1f),
+            "bath"        => new Color(0.4f, 0.8f, 1f),
+            _             => new Color(0.9f, 0.9f, 0.9f),
+        };
+        mr.material.color = c;
+    }
+
+    // 
 
     void Update()
     {
-        // scale but keep height
         transform.localScale = new Vector3(scale, 1, scale);
     }
 }
