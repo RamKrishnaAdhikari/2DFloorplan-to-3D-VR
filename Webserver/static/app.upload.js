@@ -158,13 +158,6 @@
     URL.revokeObjectURL(url);
   });
 
-  // Placeholder for future VR integration.
-  vrBtn.addEventListener('click', function () {
-    console.log(
-      'VR integration not implemented yet.',
-      sessionStorage.getItem('floorplan:lastResult')?.slice(0, 120)
-    );
-  });
 
 })();
 
