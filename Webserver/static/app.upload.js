@@ -3,7 +3,6 @@
   // Cache references to all UI elements used by this module.
   const fileNameEl = document.getElementById('file-name');
   const uploadBtn = document.getElementById('upload-btn');
-  const vrBtn = document.getElementById('vr-btn');
   const saveBtn = document.getElementById('save-btn');
   const statusEl = document.getElementById('status');
   const spinnerEl = document.getElementById('spinner');
@@ -60,7 +59,6 @@
     uploadBtn.hidden = false;
     uploadBtn.disabled = false;
 
-    vrBtn.disabled = true;
     saveBtn.hidden = true;
 
     resultsEl.hidden = true;
@@ -111,7 +109,6 @@
 
         uploadBtn.hidden = true;
         saveBtn.hidden = false;
-        vrBtn.disabled = false;
 
         setStatus('Done.', 'done');
       } else {
