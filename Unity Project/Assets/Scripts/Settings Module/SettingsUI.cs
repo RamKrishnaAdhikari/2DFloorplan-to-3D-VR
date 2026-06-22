@@ -71,7 +71,7 @@ public class SettingsUI : MonoBehaviour
         if (string.IsNullOrEmpty(currentCategory))
             ShowPlayerSettings();
 
-        Debug.Log("Settings opened");
+        //Debug.Log("Settings opened");
     }
 
     private void CloseSettings()
@@ -83,7 +83,7 @@ public class SettingsUI : MonoBehaviour
 
         // Re-enable XR input
         if (xrInteractionSimulator != null)
-            xrInteractionSimulator.SetActive(true);
+        //    xrInteractionSimulator.SetActive(true); uncomment with vr integration
 
         // Manage cursor
         if (GameModeManager.Instance != null && GameModeManager.Instance.IsFPVMode())
@@ -92,7 +92,7 @@ public class SettingsUI : MonoBehaviour
             Cursor.visible = false;
         }
 
-        Debug.Log("Settings closed");
+        //Debug.Log("Settings closed");
     }
 
     private void ShowPlayerSettings()

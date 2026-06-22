@@ -175,7 +175,7 @@ public class ControlsHUD : MonoBehaviour
         layoutRect.offsetMax = new Vector2(-15f, 0f);
 
         HorizontalLayoutGroup layoutGroup = layoutGo.AddComponent<HorizontalLayoutGroup>();
-        layoutGroup.spacing = 25f;
+        layoutGroup.spacing = 15f;
         layoutGroup.childAlignment = TextAnchor.MiddleCenter;
         layoutGroup.childControlWidth = false;
         layoutGroup.childControlHeight = false;
@@ -183,13 +183,16 @@ public class ControlsHUD : MonoBehaviour
         layoutGroup.childForceExpandHeight = false;
 
         // Create UI Sections
-        // Section A: Movement (Walk: W A S D)
+        // Movement (Walk: W A S D)
         CreateSection(layoutGo.transform, "WALK", new KeyCode[] { KeyCode.W, KeyCode.A, KeyCode.S, KeyCode.D }, new string[] { "W", "A", "S", "D" });
         
-        // Section B: Look (Look: Mouse)
+        // Interacttion (Open Door: E)
+        CreateSection(layoutGo.transform, "INTERACT", new KeyCode[] { KeyCode.E }, new string[] { "E" });
+        
+        // Look (Look: Mouse)
         CreateSection(layoutGo.transform, "LOOK", new KeyCode[] { KeyCode.None }, new string[] { "Mouse" }, true);
 
-        // Section C: Menu (Menu: ESC)
+        // Menu (Menu: ESC)
         CreateSection(layoutGo.transform, "MENU", new KeyCode[] { KeyCode.Escape }, new string[] { "ESC" });
     }
 

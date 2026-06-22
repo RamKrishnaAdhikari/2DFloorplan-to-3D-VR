@@ -164,7 +164,7 @@ public class PlayerSettingsPanel : MonoBehaviour
             onValueChanged(value);
         });
         
-        Debug.Log($"Created slider for {label}");
+        //Debug.Log($"Created slider for {label}");
     }
 
     private static void SetupContentLayout(Transform contentAreaParent)

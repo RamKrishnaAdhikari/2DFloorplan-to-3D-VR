@@ -108,12 +108,16 @@ public class FloorPlanGenerator : MonoBehaviour
                 SpawnWallWithOpenings(wall, wallOpenings);
         }
         
+        var spawnedOpenings = new HashSet<FloorplanItem>();
+
         foreach (var opening in openings)
         {
-            if (opening.type == "window")
-                SpawnWindow(opening);
-            else if (opening.type == "door")
-                SpawnDoor(opening);
+            if (spawnedOpenings.Contains(opening)) continue;
+    
+            if (opening.type == "window") SpawnWindow(opening);
+            else if (opening.type == "door") SpawnDoor(opening);
+    
+            spawnedOpenings.Add(opening);
         }
         
         if (data.rooms != null)
@@ -263,23 +267,37 @@ public class FloorPlanGenerator : MonoBehaviour
     
     void SpawnDoor(FloorplanItem item)
     {
-        float w  = item.maxX - item.minX;
-        float d  = item.maxY - item.minY;
-        float cz = -(item.minY + d / 2f);
+        float w = item.maxX - item.minX;
+        float d = item.maxY - item.minY;
+        bool isHorizontal = w >= d;
 
         float doorH = wallHeight * doorHeightRatio;
+        float doorWidth = isHorizontal ? w : d; // Türbreite entlang der Wandachse
 
-        // Pivot am linken Rand der Tür
+        // Pivot-Position: immer am "minX/minY"-Ende der Tür, auf Wandmittellinie
+        Vector3 pivotPos = isHorizontal
+            ? new Vector3(item.minX,           0, -(item.minY + d / 2f))
+            : new Vector3(item.minX + w / 2f,  0, -item.minY);
+
+        // Swing-Richtung: Tür hängt vom Pivot weg entlang der Wandachse
+        Vector3 panelOffset = isHorizontal
+            ? new Vector3(doorWidth / 2f, doorH / 2f, 0)
+            : new Vector3(0, doorH / 2f, -doorWidth / 2f);
+
+        Vector3 panelScale = isHorizontal
+            ? new Vector3(doorWidth, doorH, Mathf.Max(d, 4f))
+            : new Vector3(Mathf.Max(w, 4f), doorH, doorWidth);
+
         GameObject pivot = new GameObject("Door_Pivot");
         pivot.transform.parent        = this.transform;
-        pivot.transform.localPosition = new Vector3(item.minX, 0, cz);
-        
+        pivot.transform.localPosition = pivotPos;
+
         GameObject doorPanel = GameObject.CreatePrimitive(PrimitiveType.Cube);
         doorPanel.transform.parent        = pivot.transform;
         doorPanel.name                    = "door_panel";
         doorPanel.tag                     = "door";
-        doorPanel.transform.localScale    = new Vector3(w, doorH, Mathf.Max(d, 4f));
-        doorPanel.transform.localPosition = new Vector3(w / 2f, doorH / 2f, 0);
+        doorPanel.transform.localScale    = panelScale;
+        doorPanel.transform.localPosition = panelOffset;
 
         var mat = new Material(Shader.Find("Standard"));
         mat.color = new Color(0.6f, 0.4f, 0.2f);
@@ -289,9 +307,10 @@ public class FloorPlanGenerator : MonoBehaviour
         rb.isKinematic = true;
         rb.constraints = RigidbodyConstraints.FreezeAll;
 
-        //TODO: Door controls via 
-        //pivot.AddComponent<DoorController>() oder so
+        var controller = pivot.AddComponent<DoorController>();
+        pivot.AddComponent<DoorTrigger>();
     }
+    
 
     
     void SpawnRoom(FloorplanRoom room)

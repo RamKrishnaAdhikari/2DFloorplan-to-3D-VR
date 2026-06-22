@@ -1374,12 +1374,12 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1316284242}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7b0fc83c46956624ca96174fd6997cd7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CollisionDebugger
-  showDebugInfo: 1
+  showDebugInfo: 0
 --- !u!1 &1350005613
 GameObject:
   m_ObjectHideFlags: 0
@@ -1921,7 +1921,7 @@ GameObject:
   - component: {fileID: 1556029534}
   m_Layer: 0
   m_Name: Camera
-  m_TagString: Untagged
+  m_TagString: MainCamera
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2257,11 +2257,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FloorPlanGenerator
   jsonFile: {fileID: 0}
-  scale: 0.0265
-  wallHeight: 3
-  windowHeightRatio: 0.4
+  scale: 0.0355
+  wallHeight: 4
+  windowHeightRatio: 0.3
   windowBottomRatio: 0.3
-  doorHeightRatio: 0.75
+  doorHeightRatio: 0.6
 --- !u!114 &1677813173
 MonoBehaviour:
   m_ObjectHideFlags: 0
