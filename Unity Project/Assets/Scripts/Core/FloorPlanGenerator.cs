@@ -38,6 +38,8 @@ public class FloorPlanGenerator : MonoBehaviour
     public TextAsset jsonFile;
     private string jsonText;
 
+    public static event System.Action OnStartFinished;
+
     [Header("Skalierung (Pixel zu Meter)")]
     [Range(0.001f, 0.1f)]
     public float scale = 0.02f;
@@ -80,6 +82,7 @@ public class FloorPlanGenerator : MonoBehaviour
 
         FloorplanData data = JsonUtility.FromJson<FloorplanData>(jsonText);
         Generate3D(data);
+        OnStartFinished?.Invoke();
     }
 
     void Generate3D(FloorplanData data)
