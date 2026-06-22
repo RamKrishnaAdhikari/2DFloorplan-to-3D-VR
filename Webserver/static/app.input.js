@@ -1,7 +1,3 @@
-// Issue 4a — input side: drag-drop, file picker, client-side validation.
-// On a valid pick/drop, hands the File to window.stageFile (defined in app.upload.js).
-// This file never touches the upload flow or the VR button.
-
 (function () {
   const dropZone = document.getElementById('drop-zone');
   const dropHint = document.getElementById('drop-hint');
