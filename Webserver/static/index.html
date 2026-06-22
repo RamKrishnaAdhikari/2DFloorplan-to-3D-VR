@@ -6,30 +6,20 @@
   <title>Floor Plan to VR</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <div class="grid-bg" aria-hidden="true"></div>
-  <div class="glow glow--one" aria-hidden="true"></div>
-  <div class="glow glow--two" aria-hidden="true"></div>
-
   <main class="card">
-    <!-- Blueprint registration marks -->
-    <span class="reg reg--tl" aria-hidden="true"></span>
-    <span class="reg reg--tr" aria-hidden="true"></span>
-    <span class="reg reg--bl" aria-hidden="true"></span>
-    <span class="reg reg--br" aria-hidden="true"></span>
-
     <header class="hero">
-      <h1>Floor&nbsp;Plan&nbsp;<span class="hero__accent">to&nbsp;VR</span></h1>
+      <p class="eyebrow">Floorplan Studio</p>
+      <h1>Floor Plan <span class="hero__accent">to VR</span></h1>
       <p class="subtitle">Upload a floorplan image to detect walls, windows and doors — then step inside in virtual reality.</p>
     </header>
 
     <div id="drop-zone">
-      <span class="scanline" aria-hidden="true"></span>
       <div class="drop-icon-wrap">
-        <svg class="drop-icon" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+        <svg class="drop-icon" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
           <path d="M12 16V4m0 0L7 9m5-5 5 5" fill="none" stroke="currentColor"
                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2" fill="none"
@@ -37,7 +27,7 @@
         </svg>
       </div>
       <p id="drop-hint">Drag a floorplan here, or click to browse</p>
-      <p class="drop-sub">PNG&nbsp;or&nbsp;JPG &middot; up to 10&nbsp;MB</p>
+      <p class="drop-sub">PNG or JPG &middot; up to 10&nbsp;MB</p>
       <input type="file" id="file-input" accept=".png,.jpg,.jpeg" hidden>
       <button id="browse-btn" type="button" class="btn btn--ghost">Browse files</button>
     </div>
@@ -82,7 +72,7 @@
     </div>
 
     <div class="actions">
-      <button id="save-btn" type="button" class="btn btn--ghost" hidden>
+      <button id="save-btn" type="button" class="btn btn--save" hidden>
         <span class="btn__label">Save JSON</span>
       </button>
     </div>
