@@ -350,6 +350,13 @@ body {
   margin: 1.1rem 0;
 }
 
+/* While idle (no message, spinner hidden) collapse the row so the card
+   ends cleanly right after the Process button instead of leaving a gap. */
+.status-row:has(#status:empty):has(.spinner[hidden]) {
+  min-height: 0;
+  margin: 0;
+}
+
 #status {
   font-family: var(--mono);
   font-size: 0.88rem;
