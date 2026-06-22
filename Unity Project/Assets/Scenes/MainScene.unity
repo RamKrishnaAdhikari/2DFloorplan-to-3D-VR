@@ -2271,7 +2271,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1677813169}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1d08ce818ffb7bb2085614932335f38a, type: 3}
+  m_Script: {fileID: 11500000, guid: ef12dbe8a2997314ea43b9787de3b9f7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MaterialManager
   wallMaterial: {fileID: 2100000, guid: 3983dada906e5c9659a05147d8f5dca0, type: 2}
