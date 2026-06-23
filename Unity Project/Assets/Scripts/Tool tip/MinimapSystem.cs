@@ -2,6 +2,8 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using UnityEngine.SceneManagement;
+using UnityEngine.Rendering;
+using System.Collections.Generic;
 
 public class MinimapSystem : MonoBehaviour
 {
@@ -21,6 +23,10 @@ public class MinimapSystem : MonoBehaviour
     private RenderTexture minimapTexture;
     private GameObject minimapUIContainer;
     private RectTransform playerArrowRect;
+    private ShadowQuality originalShadowQuality;
+    
+    private Material darkWallMaterial;
+    private Dictionary<Renderer, Material> originalWallMaterials = new Dictionary<Renderer, Material>();
 
     // Custom HUD Colors
     private Color hudBgColor = new Color(0.094f, 0.094f, 0.102f, 0.85f); // #18181A (Zinc-900)
@@ -45,6 +51,11 @@ public class MinimapSystem : MonoBehaviour
         if (Instance == this)
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
+            Camera.onPreRender -= OnMinimapPreRender;
+            Camera.onPostRender -= OnMinimapPostRender;
+            RestoreWallMaterials();
+            if (darkWallMaterial != null)
+                Destroy(darkWallMaterial);
             CleanupRenderTexture();
         }
     }
@@ -69,6 +80,8 @@ public class MinimapSystem : MonoBehaviour
         }
         if (minimapCamera != null)
         {
+            Camera.onPreRender -= OnMinimapPreRender;
+            Camera.onPostRender -= OnMinimapPostRender;
             Destroy(minimapCamera.gameObject);
             minimapCamera = null;
         }
@@ -128,7 +141,70 @@ public class MinimapSystem : MonoBehaviour
 
         // Direct output to render texture
         minimapCamera.targetTexture = minimapTexture;
+        
+        // Hook into camera events to disable shadows during minimap rendering
+        Camera.onPreRender -= OnMinimapPreRender;
+        Camera.onPreRender += OnMinimapPreRender;
+        Camera.onPostRender -= OnMinimapPostRender;
+        Camera.onPostRender += OnMinimapPostRender;
+        
         Debug.Log("MinimapSystem: Minimap Camera and Render Texture created successfully");
+    }
+
+    private void OnMinimapPreRender(Camera cam)
+    {
+        if (cam == minimapCamera)
+        {
+            originalShadowQuality = QualitySettings.shadows;
+            QualitySettings.shadows = ShadowQuality.Disable;
+            
+            // Swap wall materials to dark version
+            SwapWallMaterialsToDark();
+        }
+    }
+
+    private void OnMinimapPostRender(Camera cam)
+    {
+        if (cam == minimapCamera)
+        {
+            QualitySettings.shadows = originalShadowQuality;
+            
+            // Restore original wall materials
+            RestoreWallMaterials();
+        }
+    }
+
+    private void SwapWallMaterialsToDark()
+    {
+        if (darkWallMaterial == null)
+        {
+            darkWallMaterial = new Material(Shader.Find("Standard"));
+            darkWallMaterial.color = new Color(0.1f, 0.1f, 0.1f, 1f); // Very dark gray
+        }
+
+        originalWallMaterials.Clear();
+        Renderer[] allRenderers = FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+        
+        foreach (Renderer renderer in allRenderers)
+        {
+            if (renderer.CompareTag("wall"))
+            {
+                originalWallMaterials[renderer] = renderer.material;
+                renderer.material = darkWallMaterial;
+            }
+        }
+    }
+
+    private void RestoreWallMaterials()
+    {
+        foreach (var kvp in originalWallMaterials)
+        {
+            if (kvp.Key != null)
+            {
+                kvp.Key.material = kvp.Value;
+            }
+        }
+        originalWallMaterials.Clear();
     }
 
     private void CreateMinimapUI(Transform parentCanvas)
