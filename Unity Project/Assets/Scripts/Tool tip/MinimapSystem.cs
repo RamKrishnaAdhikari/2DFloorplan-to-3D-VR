@@ -26,7 +26,10 @@ public class MinimapSystem : MonoBehaviour
     private ShadowQuality originalShadowQuality;
     
     private Material darkWallMaterial;
-    private Dictionary<Renderer, Material> originalWallMaterials = new Dictionary<Renderer, Material>();
+    private Material redDoorMaterial;
+    private Material bluWindowMaterial;
+    private Dictionary<Renderer, Material> originalMaterials = new Dictionary<Renderer, Material>();
+    private Dictionary<Transform, Vector3> originalPositions = new Dictionary<Transform, Vector3>();
 
     // Custom HUD Colors
     private Color hudBgColor = new Color(0.094f, 0.094f, 0.102f, 0.85f); // #18181A (Zinc-900)
@@ -53,9 +56,13 @@ public class MinimapSystem : MonoBehaviour
             SceneManager.sceneLoaded -= OnSceneLoaded;
             Camera.onPreRender -= OnMinimapPreRender;
             Camera.onPostRender -= OnMinimapPostRender;
-            RestoreWallMaterials();
+            RestoreMaterials();
             if (darkWallMaterial != null)
                 Destroy(darkWallMaterial);
+            if (redDoorMaterial != null)
+                Destroy(redDoorMaterial);
+            if (bluWindowMaterial != null)
+                Destroy(bluWindowMaterial);
             CleanupRenderTexture();
         }
     }
@@ -158,8 +165,8 @@ public class MinimapSystem : MonoBehaviour
             originalShadowQuality = QualitySettings.shadows;
             QualitySettings.shadows = ShadowQuality.Disable;
             
-            // Swap wall materials to dark version
-            SwapWallMaterialsToDark();
+            // Swap materials for minimap visualization
+            SwapMaterialsForMinimap();
         }
     }
 
@@ -169,42 +176,95 @@ public class MinimapSystem : MonoBehaviour
         {
             QualitySettings.shadows = originalShadowQuality;
             
-            // Restore original wall materials
-            RestoreWallMaterials();
+            // Restore original materials
+            RestoreMaterials();
         }
     }
 
-    private void SwapWallMaterialsToDark()
+    private void SwapMaterialsForMinimap()
     {
+        // Find FloorPlanGenerator to get wall height
+        FloorPlanGenerator floorplanGen = FindFirstObjectByType<FloorPlanGenerator>();
+        float wallHeight = floorplanGen != null ? floorplanGen.wallHeight : 2.8f; // Default to 2.8 if not found
+        
+        // Create materials if not already created
         if (darkWallMaterial == null)
         {
             darkWallMaterial = new Material(Shader.Find("Standard"));
             darkWallMaterial.color = new Color(0.1f, 0.1f, 0.1f, 1f); // Very dark gray
+            darkWallMaterial.renderQueue = 2000; // Standard opaque
+        }
+        
+        if (redDoorMaterial == null)
+        {
+            redDoorMaterial = new Material(Shader.Find("Standard"));
+            redDoorMaterial.color = new Color(1f, 0.2f, 0.2f, 1f); // Red
+            redDoorMaterial.SetFloat("_Glossiness", 0.3f); // Slight shine for visibility
+            redDoorMaterial.renderQueue = 2500; // Render on top of walls
+        }
+        
+        if (bluWindowMaterial == null)
+        {
+            bluWindowMaterial = new Material(Shader.Find("Standard"));
+            bluWindowMaterial.color = new Color(0.2f, 0.6f, 1f, 1f); // Cyan/Light Blue
+            bluWindowMaterial.SetFloat("_Glossiness", 0.5f); // More shine for windows
+            bluWindowMaterial.renderQueue = 2501; // Render on top of doors too
         }
 
-        originalWallMaterials.Clear();
+        originalMaterials.Clear();
+        originalPositions.Clear();
         Renderer[] allRenderers = FindObjectsByType<Renderer>(FindObjectsSortMode.None);
         
         foreach (Renderer renderer in allRenderers)
         {
             if (renderer.CompareTag("wall"))
             {
-                originalWallMaterials[renderer] = renderer.material;
+                originalMaterials[renderer] = renderer.material;
                 renderer.material = darkWallMaterial;
+            }
+            else if (renderer.CompareTag("door"))
+            {
+                originalMaterials[renderer] = renderer.material;
+                renderer.material = redDoorMaterial;
+                
+                // Offset door upward by wall height so it appears on top
+                Transform doorTransform = renderer.transform;
+                originalPositions[doorTransform] = doorTransform.position;
+                doorTransform.position += Vector3.up * wallHeight;
+            }
+            else if (renderer.CompareTag("window"))
+            {
+                originalMaterials[renderer] = renderer.material;
+                renderer.material = bluWindowMaterial;
+                
+                // Offset window upward by wall height so it appears on top
+                Transform windowTransform = renderer.transform;
+                originalPositions[windowTransform] = windowTransform.position;
+                windowTransform.position += Vector3.up * (wallHeight + 0.1f); // Slightly higher than doors
             }
         }
     }
 
-    private void RestoreWallMaterials()
+    private void RestoreMaterials()
     {
-        foreach (var kvp in originalWallMaterials)
+        foreach (var kvp in originalMaterials)
         {
             if (kvp.Key != null)
             {
                 kvp.Key.material = kvp.Value;
             }
         }
-        originalWallMaterials.Clear();
+        originalMaterials.Clear();
+        
+        // Restore original positions
+        foreach (var kvp in originalPositions)
+        {
+            if (kvp.Key != null)
+            {
+                kvp.Key.position = kvp.Value;
+            }
+        }
+        originalPositions.Clear();
     }
 
     private void CreateMinimapUI(Transform parentCanvas)
