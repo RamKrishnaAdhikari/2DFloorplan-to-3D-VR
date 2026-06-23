@@ -58,34 +58,36 @@ def predict_and_extract(image_path, model, split, max_size=800):
     
     return polygons, types, room_polygons, room_types
 
-def export_to_json(polygons, types, room_polygons, room_types, filename):
-    icon_dict = {
-        1: "window", 
-        2: "door",
-        3: "closet",
-        4: "electrical_appliance",
-        5: "toilet",
-        6: "sink",
-        7: "saunabench",
-        8: "fireplace",
-        9: "bathtub",
-        10: "chimney"
-    }
-    
-    room_dict = {
-        1: "outdoor",
-        2: "wall",
-        3: "kitchen",
-        4: "living_room",
-        5: "bedroom",
-        6: "bath",
-        7: "entry",
-        8: "railing",
-        9: "storage",
-        10: "garage",
-        11: "room"
-    }
+MODEL, SPLIT = load_model()
 
+ICON_DICT = {
+    1: "window", 
+    2: "door",
+    3: "closet",
+    4: "electrical_appliance",
+    5: "toilet",
+    6: "sink",
+    7: "saunabench",
+    8: "fireplace",
+    9: "bathtub",
+    10: "chimney"
+}
+    
+ROOM_DICT = {
+    1: "outdoor",
+    2: "wall",
+    3: "kitchen",
+    4: "living_room",
+    5: "bedroom",
+    6: "bath",
+    7: "entry",
+    8: "railing",
+    9: "storage",
+    10: "garage",
+    11: "room"
+}
+
+def build_json_dict(polygons, types, room_polygons, room_types, filename):
     items = []
     for poly, obj_type in zip(polygons, types):
         try:
@@ -103,7 +105,7 @@ def export_to_json(polygons, types, room_polygons, room_types, filename):
             
             if obj_type['type'] == 'icon':
                 cls_id = obj_type['class']
-                mapped_name = icon_dict.get(cls_id, "unknown")
+                mapped_name = ICON_DICT.get(cls_id, "unknown")
                 
                 if mapped_name == "window":
                     item_type = "window"
@@ -144,7 +146,7 @@ def export_to_json(polygons, types, room_polygons, room_types, filename):
                 continue
                 
             cls_id = room_type_info['class']
-            room_name = room_dict.get(cls_id, "room")
+            room_name = ROOM_DICT.get(cls_id, "room")
             
             rooms.append({
                 "room_type": room_name,
@@ -155,31 +157,32 @@ def export_to_json(polygons, types, room_polygons, room_types, filename):
             })
         except (ValueError, OverflowError):
             continue
-        
-    with open(filename, 'w') as f:
-        json.dump({"items": items, "rooms": rooms}, f, indent=4)
-    print(f"\nSuccess: Data saved to '{filename}'.")
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument('image_path', type=str, help='Path to floorplan image')
-    parser.add_argument('output_path', type=str, help='Path to save output JSON')
-    
-    args = parser.parse_args()
-    
-    print(f"Loading model...")
-    try:
-        model, split = load_model()
-    except Exception as e:
-        print(f"Error loading model: {e}")
-        sys.exit(1)
-        
-    print(f"Processing image: {args.image_path}")
-    try:
-        polygons, types, room_polygons, room_types = predict_and_extract(args.image_path, model, split)
-        export_to_json(polygons, types, room_polygons, room_types, args.output_path)
-        print(f"Successfully processed. {len(polygons)} objects and {len(room_polygons)} rooms detected.")
-    except Exception as e:
-        print(f"Error during image processing: {e}")
-        sys.exit(1)
+    return {"items": items, "rooms": rooms}
 
+def run_processing(image_path, max_size=800):
+    image = Image.open(image_path)
+
+    # Preprocessing
+    preprocessor = imagePreprocess(image)
+    preprocessor.resize()
+    preprocessor.remove_transparency()
+    preprocessor.force_black_white()
+    preprocessor.denoise()
+    img_tensor, height, width = preprocessor.get_processed_tensor()
+    
+    with torch.no_grad():
+        output = MODEL(img_tensor)
+
+    predictions = split_prediction(output, (height, width), SPLIT)
+    threshold = 0.5
+    all_opening_types = [1, 2] # 1 = Windows, 2 = Doors
+
+    polygons, types, room_polygons, room_types = get_polygons(predictions, threshold, all_opening_types)
+    
+    # Filter out any polygons containing NaN values
+    valid_indices = [i for i, poly in enumerate(polygons) if not np.isnan(poly).any()]
+    polygons = polygons[valid_indices] if len(polygons) > 0 else polygons
+    types = [types[i] for i in valid_indices]
+    
+    return build_json_dict(polygons, types, room_polygons, room_types, image_path)
