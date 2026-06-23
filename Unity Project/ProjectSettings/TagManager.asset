@@ -7,6 +7,13 @@ TagManager:
   - wall
   - door
   - window
+  - room
+  - bath
+  - bedroom
+  - living_room
+  - kitchen
+  - interior_door
+  - exterior
   layers:
   - Default
   - TransparentFX
