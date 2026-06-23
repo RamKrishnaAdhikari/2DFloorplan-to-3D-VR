@@ -46,6 +46,7 @@ public class ControlsHUD : MonoBehaviour
 
     private TMP_FontAsset defaultFont;
     private GameObject hudContainer;
+    private CanvasGroup hudCanvasGroup;
 
     private void Awake()
     {
@@ -141,8 +142,8 @@ public class ControlsHUD : MonoBehaviour
         borderRect.anchorMin = new Vector2(0.5f, 0f);
         borderRect.anchorMax = new Vector2(0.5f, 0f);
         borderRect.pivot = new Vector2(0.5f, 0f);
-        borderRect.anchoredPosition = new Vector2(0f, 30f); // Offset from bottom screen edge
-        borderRect.sizeDelta = new Vector2(620f, 52f); // Width=620, Height=52
+        borderRect.anchoredPosition = new Vector2(0f, 0f); // Stick to bottom
+        borderRect.sizeDelta = new Vector2(800f, 42f); // Width=800, Height=42
 
         Image borderImg = hudContainer.GetComponent<Image>();
         if (borderImg == null) borderImg = hudContainer.AddComponent<Image>();
@@ -194,6 +195,16 @@ public class ControlsHUD : MonoBehaviour
 
         // Menu (Menu: ESC)
         CreateSection(layoutGo.transform, "MENU", new KeyCode[] { KeyCode.Escape }, new string[] { "ESC" });
+        
+        // Minimap (Toggle: M)
+        CreateSection(layoutGo.transform, "MINIMAP", new KeyCode[] { KeyCode.M }, new string[] { "M" });
+
+        // Add CanvasGroup for visibility control
+        hudCanvasGroup = hudContainer.GetComponent<CanvasGroup>();
+        if (hudCanvasGroup == null)
+        {
+            hudCanvasGroup = hudContainer.AddComponent<CanvasGroup>();
+        }
     }
 
     private void CreateSection(Transform parent, string labelText, KeyCode[] codes, string[] keyLabels, bool isMouse = false)
@@ -307,6 +318,13 @@ public class ControlsHUD : MonoBehaviour
 
     private void Update()
     {
+        // Hide/Show HUD based on settings UI
+        if (hudCanvasGroup != null)
+        {
+            hudCanvasGroup.alpha = SettingsUI.IsSettingsOpen() ? 0f : 1f;
+            hudCanvasGroup.blocksRaycasts = !SettingsUI.IsSettingsOpen();
+        }
+
         for (int i = 0; i < keycaps.Count; i++)
         {
             KeycapUI key = keycaps[i];
@@ -314,10 +332,8 @@ public class ControlsHUD : MonoBehaviour
 
             if (key.isMouseTrigger)
             {
-                // Highlight if mouse buttons are clicked, or mouse movement is detected
-                bool mouseClick = Input.GetMouseButton(0) || Input.GetMouseButton(1) || Input.GetMouseButton(2);
-                float mouseMove = Mathf.Abs(Input.GetAxis("Mouse X")) + Mathf.Abs(Input.GetAxis("Mouse Y"));
-                isPressed = mouseClick || (mouseMove > 0.1f && !SettingsUI.IsSettingsOpen());
+                // Mouse is just for documentation - never highlight it
+                isPressed = false;
             }
             else
             {

@@ -24,6 +24,12 @@ public class MinimapSystem : MonoBehaviour
     private GameObject minimapUIContainer;
     private RectTransform playerArrowRect;
     private ShadowQuality originalShadowQuality;
+    private bool minimapExpanded = false;
+    private CanvasGroup minimapCanvasGroup;
+    private Vector2 minimapDragStart;
+    private bool isDraggingMinimap = false;
+    private CursorLockMode originalCursorLockState;
+    private bool originalCursorVisibility;
     
     private Material darkWallMaterial;
     private Material redDoorMaterial;
@@ -288,7 +294,7 @@ public class MinimapSystem : MonoBehaviour
 
         RectTransform borderRect = minimapUIContainer.GetComponent<RectTransform>();
         
-        // Position at Top-Right
+        // Position at Top-Right by default
         borderRect.anchorMin = new Vector2(1f, 1f);
         borderRect.anchorMax = new Vector2(1f, 1f);
         borderRect.pivot = new Vector2(1f, 1f);
@@ -299,6 +305,13 @@ public class MinimapSystem : MonoBehaviour
         if (borderImg == null) borderImg = minimapUIContainer.AddComponent<Image>();
         borderImg.color = hudBorderColor;
         borderImg.raycastTarget = false;
+        
+        // Add CanvasGroup for visibility control
+        minimapCanvasGroup = minimapUIContainer.GetComponent<CanvasGroup>();
+        if (minimapCanvasGroup == null)
+        {
+            minimapCanvasGroup = minimapUIContainer.AddComponent<CanvasGroup>();
+        }
 
         // 2. Create Inner Backdrop Panel (offset by 2px)
         GameObject mainPanel = new GameObject("Minimap_MainPanel", typeof(RectTransform));
@@ -373,30 +386,170 @@ public class MinimapSystem : MonoBehaviour
 
     private void Update()
     {
-        // 1. Follow Player position and rotate arrow
-        Camera activeCam = GetActivePlayerCamera();
-        if (activeCam != null && minimapCamera != null && playerArrowRect != null)
+        // 1. Toggle minimap expand/collapse with M key
+        if (Input.GetKeyDown(KeyCode.M) && !SettingsUI.IsSettingsOpen())
         {
-            Transform mainCamTransform = activeCam.transform;
-            Vector3 targetPos = mainCamTransform.position;
-            
-            // Camera stays high above player, following X & Z
-            minimapCamera.transform.position = new Vector3(targetPos.x, targetPos.y + 50f, targetPos.z);
-
-            // Rotate the player arrow to match player's Y viewing rotation
-            float targetRotationY = mainCamTransform.eulerAngles.y;
-            playerArrowRect.localRotation = Quaternion.Euler(0f, 0f, -targetRotationY);
+            minimapExpanded = !minimapExpanded;
+            UpdateMinimapSize();
+            if (minimapExpanded)
+                OnMinimapExpanded();
+            else
+                OnMinimapCollapsed();
         }
 
-        // 2. Zoom interaction (scroll wheel)
-        if (minimapCamera != null && !SettingsUI.IsSettingsOpen())
+        // 2. Hide/Show minimap based on settings UI
+        if (minimapCanvasGroup != null)
         {
-            float scroll = Input.GetAxis("Mouse ScrollWheel");
-            if (scroll != 0f)
+            minimapCanvasGroup.alpha = SettingsUI.IsSettingsOpen() ? 0f : 1f;
+            minimapCanvasGroup.blocksRaycasts = !SettingsUI.IsSettingsOpen();
+        }
+
+        // 3. ONLY update camera position when minimap is NOT expanded
+        if (!minimapExpanded)
+        {
+            // Follow Player position and rotate arrow
+            Camera activeCam = GetActivePlayerCamera();
+            if (activeCam != null && minimapCamera != null && playerArrowRect != null)
             {
-                // Adjust camera orthographic size
-                minimapCamera.orthographicSize = Mathf.Clamp(minimapCamera.orthographicSize - scroll * 4f, 4f, 30f);
+                Transform mainCamTransform = activeCam.transform;
+                Vector3 targetPos = mainCamTransform.position;
+                
+                // Camera stays high above player, following X & Z
+                minimapCamera.transform.position = new Vector3(targetPos.x, targetPos.y + 50f, targetPos.z);
+
+                // Rotate the player arrow to match player's Y viewing rotation
+                float targetRotationY = mainCamTransform.eulerAngles.y;
+                playerArrowRect.localRotation = Quaternion.Euler(0f, 0f, -targetRotationY);
             }
+        }
+        else
+        {
+            // When expanded, handle minimap-specific controls
+            HandleMinimapZoom();
+            HandleMinimapDragging();
+        }
+    }
+
+    private void OnMinimapExpanded()
+    {
+        // Save current cursor state
+        originalCursorLockState = Cursor.lockState;
+        originalCursorVisibility = Cursor.visible;
+        
+        // Unlock cursor for minimap interaction
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
+        // Hide player arrow when expanded
+        if (playerArrowRect != null)
+            playerArrowRect.gameObject.SetActive(false);
+    }
+
+    private void OnMinimapCollapsed()
+    {
+        // Restore cursor state
+        Cursor.lockState = originalCursorLockState;
+        Cursor.visible = originalCursorVisibility;
+
+        // Show player arrow when collapsed
+        if (playerArrowRect != null)
+            playerArrowRect.gameObject.SetActive(true);
+    }
+
+    private void HandleMinimapZoom()
+    {
+        if (minimapCamera == null || !minimapExpanded) return;
+
+        // + key to zoom in
+        if (Input.GetKeyDown(KeyCode.Plus) || Input.GetKeyDown(KeyCode.Equals))
+        {
+            minimapCamera.orthographicSize = Mathf.Clamp(minimapCamera.orthographicSize - 2f, 2f, 40f);
+        }
+
+        // - key to zoom out
+        if (Input.GetKeyDown(KeyCode.Minus))
+        {
+            minimapCamera.orthographicSize = Mathf.Clamp(minimapCamera.orthographicSize + 2f, 2f, 40f);
+        }
+    }
+
+    private void HandleMinimapDragging()
+    {
+        if (minimapUIContainer == null || minimapCamera == null || !minimapExpanded) return;
+
+        RectTransform borderRect = minimapUIContainer.GetComponent<RectTransform>();
+        if (borderRect == null) return;
+        
+        // Check if mouse is over minimap using rect check
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(borderRect, Input.mousePosition, null, out Vector2 localPoint))
+        {
+            isDraggingMinimap = false;
+            return;
+        }
+
+        bool mouseOverMinimap = borderRect.rect.Contains(localPoint);
+
+        // Start drag
+        if (Input.GetMouseButtonDown(0) && mouseOverMinimap)
+        {
+            isDraggingMinimap = true;
+            minimapDragStart = Input.mousePosition;
+        }
+
+        // End drag
+        if (Input.GetMouseButtonUp(0))
+        {
+            isDraggingMinimap = false;
+        }
+
+        // Perform drag
+        if (isDraggingMinimap && mouseOverMinimap)
+        {
+            Vector2 mouseDelta = (Vector2)Input.mousePosition - minimapDragStart;
+
+            // Only drag if there was actual movement
+            if (mouseDelta.magnitude > 0.1f)
+            {
+                // Calculate world units per pixel based on minimap camera size
+                float mapHeight = borderRect.rect.height;
+                float worldUnitsPerPixel = (minimapCamera.orthographicSize * 2f) / mapHeight;
+
+                // Dragging right should move camera left (inverted), dragging up should move camera down (inverted)
+                Vector3 worldDelta = new Vector3(-mouseDelta.x * worldUnitsPerPixel, 0f, -mouseDelta.y * worldUnitsPerPixel);
+                minimapCamera.transform.position += worldDelta;
+
+                minimapDragStart = Input.mousePosition;
+            }
+        }
+    }
+
+    private void UpdateMinimapSize()
+    {
+        if (minimapUIContainer == null) return;
+
+        RectTransform borderRect = minimapUIContainer.GetComponent<RectTransform>();
+        
+        if (minimapExpanded)
+        {
+            // Expand to large square size while maintaining aspect ratio
+            // Calculate square size: use smaller of width/height minus padding
+            float maxDimension = Mathf.Min(Screen.width, Screen.height) - 100f;
+            
+            // Center on screen with square aspect ratio
+            borderRect.anchorMin = new Vector2(0.5f, 0.5f);
+            borderRect.anchorMax = new Vector2(0.5f, 0.5f);
+            borderRect.pivot = new Vector2(0.5f, 0.5f);
+            borderRect.anchoredPosition = Vector2.zero;
+            borderRect.sizeDelta = new Vector2(maxDimension, maxDimension);
+        }
+        else
+        {
+            // Return to small size at top-right
+            borderRect.anchorMin = new Vector2(1f, 1f);
+            borderRect.anchorMax = new Vector2(1f, 1f);
+            borderRect.pivot = new Vector2(1f, 1f);
+            borderRect.anchoredPosition = new Vector2(-20f, -20f);
+            borderRect.sizeDelta = new Vector2(184f, 184f);
         }
     }
 
@@ -411,5 +564,10 @@ public class MinimapSystem : MonoBehaviour
             Destroy(minimapTexture);
             minimapTexture = null;
         }
+    }
+
+    public static bool IsMinimapExpanded()
+    {
+        return Instance != null && Instance.minimapExpanded;
     }
 }

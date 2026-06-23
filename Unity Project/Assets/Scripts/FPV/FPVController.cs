@@ -51,8 +51,8 @@ public class FPVController : MonoBehaviour
 
     void Update()
     {
-        // Don't process any input if settings are open or if not in FPV mode
-        if (SettingsUI.IsSettingsOpen() || (GameModeManager.Instance != null && !GameModeManager.Instance.IsFPVMode()))
+        // Don't process any input if settings are open, minimap is expanded, or if not in FPV mode
+        if (SettingsUI.IsSettingsOpen() || MinimapSystem.IsMinimapExpanded() || (GameModeManager.Instance != null && !GameModeManager.Instance.IsFPVMode()))
             return;
 
         HandleMouseLook();
