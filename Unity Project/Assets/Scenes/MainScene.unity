@@ -1771,8 +1771,8 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 2057065646}
   m_HandleRect: {fileID: 2057065645}
   m_Direction: 2
-  m_Value: 1
-  m_Size: 0.7504
+  m_Value: 0.9999996
+  m_Size: 0.7503999
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -2324,7 +2324,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b8ccff177dba79d4db3ac9e0078ec91a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FloorPlanGenerator
-  jsonFile: {fileID: 4900000, guid: 534f0d5b12c650948a4d694747114951, type: 3}
+  jsonFile: {fileID: 0}
   scale: 0.0355
   wallHeight: 4
   windowHeightRatio: 0.3

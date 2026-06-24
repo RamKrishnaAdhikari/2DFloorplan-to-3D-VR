@@ -53,6 +53,8 @@ public class FloorPlanGenerator : MonoBehaviour
 
     [Header("Tuer-Einstellungen")]
     [Range(0f, 1f)] public float doorHeightRatio = 0.75f;
+    [Tooltip("Maximale Tuerbreite in Metern (Standardtuer ~0.9m)")]
+    public float maxDoorWidth = 0.9f;
 
     private string path;
 
@@ -98,7 +100,23 @@ public class FloorPlanGenerator : MonoBehaviour
             else if (item.type == "wall")
                 walls.Add(item);
         }
-        
+
+        // Tueren auf realistische Breite begrenzen, BEVOR die Wand geschnitten wird,
+        // damit Wandoeffnung und Tuerblatt exakt gleich breit sind (kein Spalt).
+        foreach (var item in data.items)
+        {
+            if (item == null) continue;
+            if (item.type == "door")
+            {
+                float w = item.maxX - item.minX;
+                float d = item.maxY - item.minY;
+                bool isH = w >= d;
+                int cap = Mathf.RoundToInt(maxDoorWidth / scale);
+                if (isH) item.maxX = item.minX + Mathf.Min((int)w, cap);
+                else     item.maxY = item.minY + Mathf.Min((int)d, cap);
+            }
+        }
+
         foreach (var wall in walls)
         {
             var wallOpenings = FindOverlappingOpenings(wall, openings);
@@ -272,7 +290,9 @@ public class FloorPlanGenerator : MonoBehaviour
         bool isHorizontal = w >= d;
 
         float doorH = wallHeight * doorHeightRatio;
+        // Breite ist bereits in Generate3D auf maxDoorWidth begrenzt (= Wandoeffnung)
         float doorWidth = isHorizontal ? w : d; // Türbreite entlang der Wandachse
+        float doorThickness = 0.05f / scale; // 5cm in Pixeln
 
         // Pivot-Position: immer am "minX/minY"-Ende der Tür, auf Wandmittellinie
         Vector3 pivotPos = isHorizontal
@@ -285,8 +305,8 @@ public class FloorPlanGenerator : MonoBehaviour
             : new Vector3(0, doorH / 2f, -doorWidth / 2f);
 
         Vector3 panelScale = isHorizontal
-            ? new Vector3(doorWidth, doorH, Mathf.Max(d, 4f))
-            : new Vector3(Mathf.Max(w, 4f), doorH, doorWidth);
+            ? new Vector3(doorWidth, doorH, doorThickness)
+            : new Vector3(doorThickness, doorH, doorWidth);
 
         GameObject pivot = new GameObject("Door_Pivot");
         pivot.transform.parent        = this.transform;
