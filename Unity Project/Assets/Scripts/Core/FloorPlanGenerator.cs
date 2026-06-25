@@ -265,15 +265,25 @@ public class FloorPlanGenerator : MonoBehaviour
         float winBot = wallHeight * windowBottomRatio;
         float cy     = winBot + winH / 2f;
 
+        bool isHorizontal = w >= d; // Fensterachse entlang der Wand
+
+        // Gemeinsame Gruppe für Glas + Rahmen
+        GameObject group = new GameObject("window_group");
+        group.transform.parent        = this.transform;
+        group.transform.localPosition = Vector3.zero;
+
+        // --- Glasscheibe ---
         GameObject obj = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        obj.transform.parent        = this.transform;
+        obj.transform.parent        = group.transform;
         obj.name                    = "window";
         obj.tag                     = "window";
         obj.transform.localScale    = new Vector3(w, winH, d);
         obj.transform.localPosition = new Vector3(cx, cy, cz);
 
         var mat = new Material(Shader.Find("Standard"));
-        mat.color = new Color(0.3f, 0.7f, 1f, 0.25f);
+        mat.color = new Color(0.6f, 0.8f, 1f, 0.15f); // helleres, durchsichtigeres Blau
+        mat.SetFloat("_Metallic", 0.2f);
+        mat.SetFloat("_Glossiness", 0.9f);
         mat.SetFloat("_Mode", 3);
         mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
         mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
@@ -281,6 +291,46 @@ public class FloorPlanGenerator : MonoBehaviour
         mat.EnableKeyword("_ALPHABLEND_ON");
         mat.renderQueue = 3000;
         obj.GetComponent<Renderer>().material = mat;
+
+        // --- Fensterrahmen ---
+        // Y bleibt in Metern (Generator skaliert nur X/Z), X/Z in Pixeln.
+        float frameY  = 0.05f;         // 5cm Rahmenstärke in Y
+        float framePx = 0.05f / scale; // 5cm Rahmenstärke in X/Z (Pixel)
+
+        var frameMat = new Material(Shader.Find("Standard"));
+        frameMat.color = new Color(0.2f, 0.2f, 0.2f); // dunkelgrau
+
+        // Oben / Unten: spannen die volle Fensterbreite, dünn in Y
+        SpawnWindowFrameBar(group.transform, frameMat,
+            new Vector3(w, frameY, d), new Vector3(cx, cy + winH / 2f, cz));
+        SpawnWindowFrameBar(group.transform, frameMat,
+            new Vector3(w, frameY, d), new Vector3(cx, cy - winH / 2f, cz));
+
+        // Links / Rechts: dünn entlang der Wandachse, volle Fensterhöhe
+        if (isHorizontal)
+        {
+            SpawnWindowFrameBar(group.transform, frameMat,
+                new Vector3(framePx, winH, d), new Vector3(cx - w / 2f, cy, cz));
+            SpawnWindowFrameBar(group.transform, frameMat,
+                new Vector3(framePx, winH, d), new Vector3(cx + w / 2f, cy, cz));
+        }
+        else
+        {
+            SpawnWindowFrameBar(group.transform, frameMat,
+                new Vector3(w, winH, framePx), new Vector3(cx, cy, cz - d / 2f));
+            SpawnWindowFrameBar(group.transform, frameMat,
+                new Vector3(w, winH, framePx), new Vector3(cx, cy, cz + d / 2f));
+        }
+    }
+
+    void SpawnWindowFrameBar(Transform parent, Material mat, Vector3 localScale, Vector3 localPos)
+    {
+        GameObject bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        bar.transform.parent        = parent;
+        bar.name                    = "window_frame";
+        bar.transform.localScale    = localScale;
+        bar.transform.localPosition = localPos;
+        bar.GetComponent<Renderer>().material = mat;
     }
     
     void SpawnDoor(FloorplanItem item)
