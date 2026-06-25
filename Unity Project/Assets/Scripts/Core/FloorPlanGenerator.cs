@@ -361,14 +361,34 @@ public class FloorPlanGenerator : MonoBehaviour
             ? new Vector3(item.minX,           0, -(item.minY + d / 2f))
             : new Vector3(item.minX + w / 2f,  0, -item.minY);
 
+        // Türblatt-Höhe knapp unter die Öffnungs-Oberkante setzen: Der Sturz (Wandsegment
+        // über der Tür) beginnt exakt bei Y = doorH, und der obere Rahmenbalken reicht bis
+        // doorH - frameY/2 herunter. Lägen Türblatt-Oberkante und Sturz-Unterkante beide auf
+        // Y = doorH, wären sie koplanar -> Z-Fighting, das KEIN X/Z-Versatz beheben kann
+        // (die Drehung um die Y-Achse ändert die Y-Koordinate nicht). Daher ein kleiner
+        // vertikaler Spalt, der Sturz UND oberen Rahmenbalken frei lässt.
+        float topGap   = 0.03f;          // 3cm Luft zur Öffnungs-Oberkante (Y in Metern)
+        float panelH   = doorH - topGap; // tatsächliche Türblatt-Höhe
+
         // Swing-Richtung: Tür hängt vom Pivot weg entlang der Wandachse
         Vector3 panelOffset = isHorizontal
-            ? new Vector3(doorWidth / 2f, doorH / 2f, 0)
-            : new Vector3(0, doorH / 2f, -doorWidth / 2f);
+            ? new Vector3(doorWidth / 2f, panelH / 2f, 0)
+            : new Vector3(0, panelH / 2f, -doorWidth / 2f);
 
         Vector3 panelScale = isHorizontal
-            ? new Vector3(doorWidth, doorH, doorThickness)
-            : new Vector3(doorThickness, doorH, doorWidth);
+            ? new Vector3(doorWidth, panelH, doorThickness)
+            : new Vector3(doorThickness, panelH, doorWidth);
+
+        // Türblatt aus der Wandmittellinie versetzen (Dickenrichtung), damit es auf der
+        // Scharnierseite weder mit dem Rahmenbalken noch mit der Wand-Laibung z-fightet.
+        // Nach der 90°-Pivot-Drehung liegt die Türblatt-Dicke in der Versatzrichtung; die
+        // Rückseite des Blatts liegt daher bei (Pivot + panelPerp - doorThickness/2).
+        // Damit diese Fläche die Laibungsebene (auf Pivot-Höhe) klar verlässt, muss
+        // panelPerp > doorThickness/2 sein – plus 2cm Sicherheitsabstand.
+        float panelPerp = doorThickness / 2f + 0.02f / scale;
+        Vector3 panelPerpOffset = isHorizontal
+            ? new Vector3(0f, 0f, panelPerp)
+            : new Vector3(panelPerp, 0f, 0f);
 
         GameObject pivot = new GameObject("Door_Pivot");
         pivot.transform.parent        = this.transform;
@@ -379,7 +399,7 @@ public class FloorPlanGenerator : MonoBehaviour
         doorPanel.name                    = "door_panel";
         doorPanel.tag                     = "door";
         doorPanel.transform.localScale    = panelScale;
-        doorPanel.transform.localPosition = panelOffset;
+        doorPanel.transform.localPosition = panelOffset + panelPerpOffset;
 
         var mat = new Material(Shader.Find("Standard"));
         mat.color = new Color(0.6f, 0.4f, 0.2f);
@@ -428,7 +448,7 @@ public class FloorPlanGenerator : MonoBehaviour
             float cx = item.minX + doorWidth / 2f;
             float cz = -(item.minY + d / 2f);
             SpawnDoorFrameBar(frameMat, new Vector3(doorWidth, frameY, d), new Vector3(cx, doorH, cz), perpOffset);                    // oben
-            SpawnDoorFrameBar(frameMat, new Vector3(framePx, doorH, d),   new Vector3(item.minX, doorH / 2f, cz), perpOffset);        // links
+            SpawnDoorFrameBar(frameMat, new Vector3(framePx, doorH, d),   new Vector3(item.minX - framePx / 2f, doorH / 2f, cz), perpOffset);        // links (Scharnierseite leicht nach außen, damit kein Overlap mit Türblatt)
             SpawnDoorFrameBar(frameMat, new Vector3(framePx, doorH, d),   new Vector3(item.minX + doorWidth, doorH / 2f, cz), perpOffset); // rechts
         }
         else
@@ -438,7 +458,7 @@ public class FloorPlanGenerator : MonoBehaviour
             float z1 = -(item.minY + doorWidth);
             float czc = -(item.minY + doorWidth / 2f);
             SpawnDoorFrameBar(frameMat, new Vector3(w, frameY, doorWidth), new Vector3(cx, doorH, czc), perpOffset);        // oben
-            SpawnDoorFrameBar(frameMat, new Vector3(w, doorH, framePx),    new Vector3(cx, doorH / 2f, z0), perpOffset);    // links
+            SpawnDoorFrameBar(frameMat, new Vector3(w, doorH, framePx),    new Vector3(cx, doorH / 2f, z0 + framePx / 2f), perpOffset);    // links (Scharnierseite leicht nach außen, damit kein Overlap mit Türblatt)
             SpawnDoorFrameBar(frameMat, new Vector3(w, doorH, framePx),    new Vector3(cx, doorH / 2f, z1), perpOffset);    // rechts
         }
 
