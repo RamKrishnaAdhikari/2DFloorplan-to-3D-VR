@@ -383,15 +383,79 @@ public class FloorPlanGenerator : MonoBehaviour
 
         var mat = new Material(Shader.Find("Standard"));
         mat.color = new Color(0.6f, 0.4f, 0.2f);
+        mat.SetFloat("_Glossiness", 0.3f); // leicht glänzendes Türblatt
         doorPanel.GetComponent<Renderer>().material = mat;
 
         var rb = doorPanel.AddComponent<Rigidbody>();
         rb.isKinematic = true;
         rb.constraints = RigidbodyConstraints.FreezeAll;
 
+        // --- Türgriff: kleiner dunkler Würfel am freien (Öffnungs-)Rand auf 0,9 m Höhe ---
+        // Kind des Pivots, damit der Griff mit der Tür mitschwingt.
+        // Y bleibt in Metern (Generator skaliert nur X/Z), X/Z in Pixeln.
+        float handleM      = 0.05f;          // 5cm Würfelkante
+        float handlePx     = 0.05f / scale;  // 5cm in Pixeln (X/Z)
+        float handleHeight = 0.9f;           // Griffhöhe ab Boden in Metern
+        float handleInset  = 0.1f / scale;   // Abstand vom freien Rand (10cm)
+
+        GameObject handle = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        handle.transform.parent     = pivot.transform;
+        handle.name                 = "door_handle";
+        handle.transform.localScale = new Vector3(handlePx, handleM, handlePx);
+        handle.transform.localPosition = isHorizontal
+            ? new Vector3(doorWidth - handleInset, handleHeight, doorThickness / 2f + handlePx / 2f)
+            : new Vector3(doorThickness / 2f + handlePx / 2f, handleHeight, -(doorWidth - handleInset));
+
+        var handleMat = new Material(Shader.Find("Standard"));
+        handleMat.color = new Color(0.15f, 0.15f, 0.15f); // dunkler Griff
+        handle.GetComponent<Renderer>().material = handleMat;
+
+        // --- Türrahmen: 3 dünne dunkelgraue Balken (oben, links, rechts) ---
+        // An den Generator gehängt (nicht ans Pivot), damit der Rahmen beim Öffnen stehen bleibt.
+        float frameY  = 0.05f;         // 5cm Rahmenstärke in Y (Meter)
+        float framePx = 0.05f / scale; // 5cm Rahmenstärke in X/Z (Pixel)
+
+        var frameMat = new Material(Shader.Find("Standard"));
+        frameMat.color = new Color(0.2f, 0.2f, 0.2f); // dunkelgrau
+
+        // Versatz senkrecht zur Wand gegen Z-Fighting an den Rändern.
+        Vector3 perpOffset = isHorizontal
+            ? new Vector3(0f, 0f, -0.01f / scale)
+            : new Vector3(0.01f / scale, 0f, 0f);
+
+        if (isHorizontal)
+        {
+            float cx = item.minX + doorWidth / 2f;
+            float cz = -(item.minY + d / 2f);
+            SpawnDoorFrameBar(frameMat, new Vector3(doorWidth, frameY, d), new Vector3(cx, doorH, cz), perpOffset);                    // oben
+            SpawnDoorFrameBar(frameMat, new Vector3(framePx, doorH, d),   new Vector3(item.minX, doorH / 2f, cz), perpOffset);        // links
+            SpawnDoorFrameBar(frameMat, new Vector3(framePx, doorH, d),   new Vector3(item.minX + doorWidth, doorH / 2f, cz), perpOffset); // rechts
+        }
+        else
+        {
+            float cx = item.minX + w / 2f;
+            float z0 = -item.minY;
+            float z1 = -(item.minY + doorWidth);
+            float czc = -(item.minY + doorWidth / 2f);
+            SpawnDoorFrameBar(frameMat, new Vector3(w, frameY, doorWidth), new Vector3(cx, doorH, czc), perpOffset);        // oben
+            SpawnDoorFrameBar(frameMat, new Vector3(w, doorH, framePx),    new Vector3(cx, doorH / 2f, z0), perpOffset);    // links
+            SpawnDoorFrameBar(frameMat, new Vector3(w, doorH, framePx),    new Vector3(cx, doorH / 2f, z1), perpOffset);    // rechts
+        }
+
         var controller = pivot.AddComponent<DoorController>();
         pivot.AddComponent<DoorTrigger>();
         pivot.transform.localRotation = Quaternion.Euler(0, 90, 0);
+    }
+
+    void SpawnDoorFrameBar(Material mat, Vector3 localScale, Vector3 localPos, Vector3 perpOffset)
+    {
+        localPos += perpOffset; // Versatz senkrecht zur Wand gegen Z-Fighting
+        GameObject bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        bar.transform.parent        = this.transform;
+        bar.name                    = "door_frame";
+        bar.transform.localScale    = localScale;
+        bar.transform.localPosition = localPos;
+        bar.GetComponent<Renderer>().material = mat;
     }
     
 
