@@ -273,12 +273,18 @@ public class FloorPlanGenerator : MonoBehaviour
         group.transform.localPosition = Vector3.zero;
 
         // --- Glasscheibe ---
+        // Versatz senkrecht zur Wand, um Z-Fighting mit der Wandfläche zu vermeiden.
+        float frameOffset = 0.01f / scale; // 1cm in Pixeln (Rahmen)
+        float glassOffset = 0.02f / scale; // 2cm in Pixeln (Glas, liegt vor dem Rahmen)
+        float glassX = cx + (isHorizontal ? 0f : glassOffset);
+        float glassZ = cz + (isHorizontal ? -glassOffset : 0f);
+
         GameObject obj = GameObject.CreatePrimitive(PrimitiveType.Cube);
         obj.transform.parent        = group.transform;
         obj.name                    = "window";
         obj.tag                     = "window";
         obj.transform.localScale    = new Vector3(w, winH, d);
-        obj.transform.localPosition = new Vector3(cx, cy, cz);
+        obj.transform.localPosition = new Vector3(glassX, cy, glassZ);
 
         var mat = new Material(Shader.Find("Standard"));
         mat.color = new Color(0.6f, 0.8f, 1f, 0.15f); // helleres, durchsichtigeres Blau
@@ -300,31 +306,37 @@ public class FloorPlanGenerator : MonoBehaviour
         var frameMat = new Material(Shader.Find("Standard"));
         frameMat.color = new Color(0.2f, 0.2f, 0.2f); // dunkelgrau
 
+        // Gleicher Versatz senkrecht zur Wand wie beim Glas, um Z-Fighting an den Rändern zu vermeiden.
+        Vector3 perpOffset = isHorizontal
+            ? new Vector3(0f, 0f, -frameOffset)
+            : new Vector3(frameOffset, 0f, 0f);
+
         // Oben / Unten: spannen die volle Fensterbreite, dünn in Y
         SpawnWindowFrameBar(group.transform, frameMat,
-            new Vector3(w, frameY, d), new Vector3(cx, cy + winH / 2f, cz));
+            new Vector3(w, frameY, d), new Vector3(cx, cy + winH / 2f, cz), perpOffset);
         SpawnWindowFrameBar(group.transform, frameMat,
-            new Vector3(w, frameY, d), new Vector3(cx, cy - winH / 2f, cz));
+            new Vector3(w, frameY, d), new Vector3(cx, cy - winH / 2f, cz), perpOffset);
 
         // Links / Rechts: dünn entlang der Wandachse, volle Fensterhöhe
         if (isHorizontal)
         {
             SpawnWindowFrameBar(group.transform, frameMat,
-                new Vector3(framePx, winH, d), new Vector3(cx - w / 2f, cy, cz));
+                new Vector3(framePx, winH, d), new Vector3(cx - w / 2f, cy, cz), perpOffset);
             SpawnWindowFrameBar(group.transform, frameMat,
-                new Vector3(framePx, winH, d), new Vector3(cx + w / 2f, cy, cz));
+                new Vector3(framePx, winH, d), new Vector3(cx + w / 2f, cy, cz), perpOffset);
         }
         else
         {
             SpawnWindowFrameBar(group.transform, frameMat,
-                new Vector3(w, winH, framePx), new Vector3(cx, cy, cz - d / 2f));
+                new Vector3(w, winH, framePx), new Vector3(cx, cy, cz - d / 2f), perpOffset);
             SpawnWindowFrameBar(group.transform, frameMat,
-                new Vector3(w, winH, framePx), new Vector3(cx, cy, cz + d / 2f));
+                new Vector3(w, winH, framePx), new Vector3(cx, cy, cz + d / 2f), perpOffset);
         }
     }
 
-    void SpawnWindowFrameBar(Transform parent, Material mat, Vector3 localScale, Vector3 localPos)
+    void SpawnWindowFrameBar(Transform parent, Material mat, Vector3 localScale, Vector3 localPos, Vector3 perpOffset)
     {
+        localPos += perpOffset; // Versatz senkrecht zur Wand gegen Z-Fighting
         GameObject bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
         bar.transform.parent        = parent;
         bar.name                    = "window_frame";
