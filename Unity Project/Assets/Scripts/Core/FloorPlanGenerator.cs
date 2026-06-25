@@ -329,6 +329,7 @@ public class FloorPlanGenerator : MonoBehaviour
 
         var controller = pivot.AddComponent<DoorController>();
         pivot.AddComponent<DoorTrigger>();
+        pivot.transform.localRotation = Quaternion.Euler(0, 90, 0);
     }
     
 
