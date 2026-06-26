@@ -356,10 +356,12 @@ public class FloorPlanGenerator : MonoBehaviour
         float doorWidth = isHorizontal ? w : d; // Türbreite entlang der Wandachse
         float doorThickness = 0.05f / scale; // 5cm in Pixeln
 
-        // Pivot-Position: immer am "minX/minY"-Ende der Tür, auf Wandmittellinie
+        // Pivot-Position: immer am "minX/minY"-Ende der Tür, auf Wandmittellinie.
+        // Zusätzlich um doorThickness/2 senkrecht zur Wand nach innen versetzt, damit die
+        // Türblatt-Kante auf der Scharnierseite bei 90°-Öffnung nicht mit der Wand z-fightet.
         Vector3 pivotPos = isHorizontal
-            ? new Vector3(item.minX,           0, -(item.minY + d / 2f))
-            : new Vector3(item.minX + w / 2f,  0, -item.minY);
+            ? new Vector3(item.minX,                        0, -(item.minY + d / 2f) - doorThickness / 2f)
+            : new Vector3(item.minX + w / 2f + doorThickness / 2f, 0, -item.minY);
 
         // Türblatt-Höhe knapp unter die Öffnungs-Oberkante setzen: Der Sturz (Wandsegment
         // über der Tür) beginnt exakt bei Y = doorH, und der obere Rahmenbalken reicht bis
@@ -448,17 +450,16 @@ public class FloorPlanGenerator : MonoBehaviour
             float cx = item.minX + doorWidth / 2f;
             float cz = -(item.minY + d / 2f);
             SpawnDoorFrameBar(frameMat, new Vector3(doorWidth, frameY, d), new Vector3(cx, doorH, cz), perpOffset);                    // oben
-            SpawnDoorFrameBar(frameMat, new Vector3(framePx, doorH, d),   new Vector3(item.minX - framePx / 2f, doorH / 2f, cz), perpOffset);        // links (Scharnierseite leicht nach außen, damit kein Overlap mit Türblatt)
+            // Scharnierseite (links) ohne Rahmenbalken: Türblatt sitzt dort ohnehin bündig an der Wand.
             SpawnDoorFrameBar(frameMat, new Vector3(framePx, doorH, d),   new Vector3(item.minX + doorWidth, doorH / 2f, cz), perpOffset); // rechts
         }
         else
         {
             float cx = item.minX + w / 2f;
-            float z0 = -item.minY;
             float z1 = -(item.minY + doorWidth);
             float czc = -(item.minY + doorWidth / 2f);
             SpawnDoorFrameBar(frameMat, new Vector3(w, frameY, doorWidth), new Vector3(cx, doorH, czc), perpOffset);        // oben
-            SpawnDoorFrameBar(frameMat, new Vector3(w, doorH, framePx),    new Vector3(cx, doorH / 2f, z0 + framePx / 2f), perpOffset);    // links (Scharnierseite leicht nach außen, damit kein Overlap mit Türblatt)
+            // Scharnierseite (links) ohne Rahmenbalken: Türblatt sitzt dort ohnehin bündig an der Wand.
             SpawnDoorFrameBar(frameMat, new Vector3(w, doorH, framePx),    new Vector3(cx, doorH / 2f, z1), perpOffset);    // rechts
         }
 
