@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using UnityEngine.SceneManagement;
+using System.Collections.Generic;
 
 public class ControlsHUD : MonoBehaviour
 {
@@ -28,7 +29,20 @@ public class ControlsHUD : MonoBehaviour
         public Vector2 pressedPos;
     }
 
-    private System.Collections.Generic.List<KeycapUI> keycaps = new System.Collections.Generic.List<KeycapUI>();
+    private class TooltipSection
+    {
+        public string contextTag;
+        public GameObject rootObject;
+        public List<KeycapUI> keycaps = new List<KeycapUI>();
+
+        public void SetVisible(bool visible)
+        {
+            if (rootObject != null)
+                rootObject.SetActive(visible);
+        }
+    }
+
+    private List<TooltipSection> tooltipSections = new List<TooltipSection>();
 
     // ── Dark theme palette ────────────────────────────────────────────────
     private Color panelBgColor     = new Color(0.047f, 0.047f, 0.051f, 1.00f); // near-pure black
@@ -81,7 +95,7 @@ public class ControlsHUD : MonoBehaviour
     private void SetupForCurrentScene()
     {
         if (hudContainer != null) { Destroy(hudContainer); hudContainer = null; }
-        keycaps.Clear();
+        tooltipSections.Clear();
 
         string sceneName = SceneManager.GetActiveScene().name;
         if (sceneName == "FilePickerScene") return;
@@ -156,16 +170,20 @@ public class ControlsHUD : MonoBehaviour
         layoutGroup.childForceExpandWidth  = false;
         layoutGroup.childForceExpandHeight = false;
 
-        CreateSection(layoutGo.transform, "WALK",     new[] { KeyCode.W, KeyCode.A, KeyCode.S, KeyCode.D }, new[] { "W","A","S","D" });
-        CreateSection(layoutGo.transform, "INTERACT", new[] { KeyCode.E },      new[] { "E" });
-        CreateSection(layoutGo.transform, "LOOK",     new[] { KeyCode.None },   new[] { "Mouse" }, true);
-        CreateSection(layoutGo.transform, "MENU",     new[] { KeyCode.Escape }, new[] { "ESC" });
-        CreateSection(layoutGo.transform, "MINIMAP",  new[] { KeyCode.M },      new[] { "M" });
+        CreateSection(layoutGo.transform, "main", "WALK",     new[] { KeyCode.W, KeyCode.A, KeyCode.S, KeyCode.D }, new[] { "W","A","S","D" });
+        CreateSection(layoutGo.transform, "main", "INTERACT", new[] { KeyCode.E },      new[] { "E" });
+        CreateSection(layoutGo.transform, "main", "LOOK",     new[] { KeyCode.None },   new[] { "Mouse" }, true);
+        CreateSection(layoutGo.transform, "main", "MENU",     new[] { KeyCode.Escape }, new[] { "ESC" });
+        CreateSection(layoutGo.transform, "main", "MINIMAP",  new[] { KeyCode.M },      new[] { "M" });
+
+        CreateSection(layoutGo.transform, "minimap", "ZOOM", new[] { KeyCode.None, KeyCode.None }, new[] { "Scroll", "+/-" });
+        CreateSection(layoutGo.transform, "minimap", "PAN",  new[] { KeyCode.None }, new[] { "Mouse" }, true);
+        CreateSection(layoutGo.transform, "minimap", "CLOSE", new[] { KeyCode.M }, new[] { "M" });
 
         hudCanvasGroup = hudContainer.GetComponent<CanvasGroup>() ?? hudContainer.AddComponent<CanvasGroup>();
     }
 
-    private void CreateSection(Transform parent, string labelText, KeyCode[] codes, string[] keyLabels, bool isMouse = false)
+    private TooltipSection CreateSection(Transform parent, string contextTag, string labelText, KeyCode[] codes, string[] keyLabels, bool isMouse = false)
     {
         GameObject sectionGo = new GameObject(labelText + "_Section", typeof(RectTransform));
         sectionGo.transform.SetParent(parent, false);
@@ -192,18 +210,27 @@ public class ControlsHUD : MonoBehaviour
         RectTransform labelRect = labelGo.GetComponent<RectTransform>();
         labelRect.sizeDelta = new Vector2(labelMesh.preferredWidth + 4f, KeyHeight);
 
+        TooltipSection section = new TooltipSection
+        {
+            contextTag = contextTag,
+            rootObject = sectionGo,
+        };
+
         // Keycaps
         for (int i = 0; i < codes.Length; i++)
-            CreateKeycap(sectionGo.transform, codes[i], keyLabels[i], isMouse);
+            section.keycaps.Add(CreateKeycap(sectionGo.transform, codes[i], keyLabels[i], isMouse));
 
         // Size the section
         float keysW = 0f;
         foreach (var lbl in keyLabels) keysW += (lbl.Length > 2 ? KeyWideW : KeyNarrowW) + SectionSpacing;
         RectTransform sectionRect = sectionGo.GetComponent<RectTransform>();
         sectionRect.sizeDelta = new Vector2(labelRect.sizeDelta.x + keysW + SectionSpacing, KeyHeight);
+
+        tooltipSections.Add(section);
+        return section;
     }
 
-    private void CreateKeycap(Transform parent, KeyCode code, string label, bool isMouse)
+    private KeycapUI CreateKeycap(Transform parent, KeyCode code, string label, bool isMouse)
     {
         float keyW = label.Length > 2 ? KeyWideW : KeyNarrowW;
 
@@ -246,7 +273,7 @@ public class ControlsHUD : MonoBehaviour
         textMesh.fontStyle = FontStyles.Bold;
         if (defaultFont != null) textMesh.font = defaultFont;
 
-        KeycapUI item = new KeycapUI
+        return new KeycapUI
         {
             keyCode       = code,
             faceRect      = faceRect,
@@ -256,7 +283,6 @@ public class ControlsHUD : MonoBehaviour
             defaultPos    = new Vector2(0f,  1f),
             pressedPos    = new Vector2(0f, -1f),
         };
-        keycaps.Add(item);
     }
 
     private void Update()
@@ -267,15 +293,27 @@ public class ControlsHUD : MonoBehaviour
             hudCanvasGroup.blocksRaycasts = !SettingsUI.IsSettingsOpen();
         }
 
-        for (int i = 0; i < keycaps.Count; i++)
+        string activeContext = MinimapSystem.IsMinimapExpanded() ? "minimap" : "main";
+        foreach (var section in tooltipSections)
         {
-            KeycapUI key = keycaps[i];
-            bool pressed = !key.isMouseTrigger && Input.GetKey(key.keyCode);
+            section.SetVisible(section.contextTag == activeContext);
+        }
 
-            key.faceRect.offsetMin = new Vector2(0f, pressed ? key.pressedPos.y : key.defaultPos.y);
-            key.faceRect.offsetMax = new Vector2(0f, pressed ? key.pressedPos.y : key.defaultPos.y);
-            key.faceImage.color    = pressed ? keyFaceActive  : keyFaceDefault;
-            key.textMesh.color     = pressed ? keyTextActive  : keyTextDefault;
+        foreach (var section in tooltipSections)
+        {
+            if (!section.rootObject.activeSelf)
+                continue;
+
+            for (int i = 0; i < section.keycaps.Count; i++)
+            {
+                KeycapUI key = section.keycaps[i];
+                bool pressed = !key.isMouseTrigger && Input.GetKey(key.keyCode);
+
+                key.faceRect.offsetMin = new Vector2(0f, pressed ? key.pressedPos.y : key.defaultPos.y);
+                key.faceRect.offsetMax = new Vector2(0f, pressed ? key.pressedPos.y : key.defaultPos.y);
+                key.faceImage.color    = pressed ? keyFaceActive  : keyFaceDefault;
+                key.textMesh.color     = pressed ? keyTextActive  : keyTextDefault;
+            }
         }
     }
 }
