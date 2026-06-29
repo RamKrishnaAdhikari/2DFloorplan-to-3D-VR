@@ -14,13 +14,12 @@ TagManager:
   - kitchen
   - interior_door
   - exterior
-  - door_entry
-  - door_panel
+  - door_entrypoint
   layers:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - MinimapDoorEntrypoint
   - Water
   - UI
   - 
