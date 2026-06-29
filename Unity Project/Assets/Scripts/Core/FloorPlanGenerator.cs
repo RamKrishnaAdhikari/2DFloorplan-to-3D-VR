@@ -408,9 +408,13 @@ public class FloorPlanGenerator : MonoBehaviour
         mat.SetFloat("_Glossiness", 0.3f); // leicht glänzendes Türblatt
         doorPanel.GetComponent<Renderer>().material = mat;
 
-        var rb = doorPanel.AddComponent<Rigidbody>();
-        rb.isKinematic = true;
-        rb.constraints = RigidbodyConstraints.FreezeAll;
+        var col = doorPanel.GetComponent<Collider>();
+        if (col != null)
+            Destroy(col);
+
+        var rb = doorPanel.GetComponent<Rigidbody>();
+        if (rb != null)
+            Destroy(rb);
 
         // --- Türgriff: kleiner dunkler Würfel am freien (Öffnungs-)Rand auf 0,9 m Höhe ---
         // Kind des Pivots, damit der Griff mit der Tür mitschwingt.
@@ -431,6 +435,14 @@ public class FloorPlanGenerator : MonoBehaviour
         var handleMat = new Material(Shader.Find("Standard"));
         handleMat.color = new Color(0.15f, 0.15f, 0.15f); // dunkler Griff
         handle.GetComponent<Renderer>().material = handleMat;
+
+        var handleCol = handle.GetComponent<Collider>();
+        if (handleCol != null)
+            Destroy(handleCol);
+
+        var handleRb = handle.GetComponent<Rigidbody>();
+        if (handleRb != null)
+            Destroy(handleRb);
 
         // --- Türrahmen: 3 dünne dunkelgraue Balken (oben, links, rechts) ---
         // An den Generator gehängt (nicht ans Pivot), damit der Rahmen beim Öffnen stehen bleibt.
@@ -477,6 +489,14 @@ public class FloorPlanGenerator : MonoBehaviour
         bar.transform.localScale    = localScale;
         bar.transform.localPosition = localPos;
         bar.GetComponent<Renderer>().material = mat;
+
+        var frameCol = bar.GetComponent<Collider>();
+        if (frameCol != null)
+            Destroy(frameCol);
+
+        var frameRb = bar.GetComponent<Rigidbody>();
+        if (frameRb != null)
+            Destroy(frameRb);
     }
     
 
