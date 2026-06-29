@@ -23,6 +23,7 @@ public class MinimapSystem : MonoBehaviour
     private RenderTexture minimapTexture;
     private GameObject minimapUIContainer;
     private RectTransform playerArrowRect;
+    private RectTransform parentCanvasRect;
     private ShadowQuality originalShadowQuality;
     private bool minimapExpanded = false;
     private CanvasGroup minimapCanvasGroup;
@@ -30,6 +31,38 @@ public class MinimapSystem : MonoBehaviour
     private bool isDraggingMinimap = false;
     private CursorLockMode originalCursorLockState;
     private bool originalCursorVisibility;
+
+    [Header("Minimap Camera Settings")]
+    [SerializeField] [Range(1f, 200f)] private float collapsedCameraHeight = 50f;
+    [SerializeField] [Range(1f, 200f)] private float expandedCameraHeight = 70f;
+    [SerializeField] [Range(1f, 100f)] private float defaultOrthographicSize = 10f;
+    [SerializeField] [Range(1f, 100f)] private float expandedOrthographicSize = 20f;
+
+    [Header("Minimap Zoom Settings")]
+    [SerializeField] [Range(0.5f, 10f)] private float collapsedZoomStep = 1.5f;
+    [SerializeField] [Range(1f, 100f)] private float collapsedZoomMin = 2f;
+    [SerializeField] [Range(1f, 100f)] private float collapsedZoomMax = 20f;
+    [SerializeField] [Range(0.5f, 10f)] private float expandedZoomStep = 2f;
+    [SerializeField] [Range(1f, 100f)] private float expandedZoomMin = 5f;
+    [SerializeField] [Range(1f, 100f)] private float expandedZoomMax = 60f;
+
+    [Header("Minimap Size Settings")]
+    [SerializeField] [Range(0.05f, 1f)] private float collapsedSizeRatio = 0.18f;
+    [SerializeField] [Range(0.2f, 1f)] private float expandedSizeRatio = 0.8f;
+    [SerializeField] [Range(40f, 1000f)] private float minimapMinSize = 140f;
+    [SerializeField] [Range(100f, 2000f)] private float minimapMaxSize = 900f;
+    [SerializeField] [Range(0f, 200f)] private float minimapPadding = 40f;
+
+    [Header("Minimap Render Settings")]
+    [SerializeField] private int renderTextureWidth = 512;
+    [SerializeField] private int renderTextureHeight = 512;
+    [SerializeField] private FilterMode renderTextureFilterMode = FilterMode.Bilinear;
+    [SerializeField] private bool renderTextureUseMipMaps = false;
+    [SerializeField] private int renderTextureAntiAliasing = 1;
+
+    private float currentCollapsedZoom;
+    private float currentExpandedZoom;
+    private float lastCanvasSizeReference = -1f;
     
     private Material darkWallMaterial;
     private Material redDoorMaterial;
@@ -100,6 +133,7 @@ public class MinimapSystem : MonoBehaviour
         }
         CleanupRenderTexture();
         playerArrowRect = null;
+        parentCanvasRect = null;
 
         // 2. Ignore FilePickerScene
         string sceneName = SceneManager.GetActiveScene().name;
@@ -141,15 +175,19 @@ public class MinimapSystem : MonoBehaviour
 
         minimapCamera = camGo.GetComponent<Camera>();
         minimapCamera.orthographic = true;
-        minimapCamera.orthographicSize = 10f; // Zoom size
+        currentCollapsedZoom = defaultOrthographicSize;
+        currentExpandedZoom = expandedOrthographicSize;
+        minimapCamera.orthographicSize = currentCollapsedZoom;
         minimapCamera.nearClipPlane = 0.3f;
         minimapCamera.farClipPlane = 100f;
         minimapCamera.clearFlags = CameraClearFlags.SolidColor;
         minimapCamera.backgroundColor = mapBgColor;
 
-        // Dynamically create a 256x256 Render Texture
-        minimapTexture = new RenderTexture(256, 256, 16, RenderTextureFormat.ARGB32);
-        minimapTexture.filterMode = FilterMode.Bilinear;
+        // Dynamically create a high-resolution Render Texture for a crisp minimap
+        minimapTexture = new RenderTexture(renderTextureWidth, renderTextureHeight, 16, RenderTextureFormat.ARGB32);
+        minimapTexture.filterMode = renderTextureFilterMode;
+        minimapTexture.useMipMap = renderTextureUseMipMaps;
+        minimapTexture.antiAliasing = renderTextureAntiAliasing;
         minimapTexture.Create();
 
         // Direct output to render texture
@@ -161,7 +199,46 @@ public class MinimapSystem : MonoBehaviour
         Camera.onPostRender -= OnMinimapPostRender;
         Camera.onPostRender += OnMinimapPostRender;
         
+        ApplyCameraSettings();
         Debug.Log("MinimapSystem: Minimap Camera and Render Texture created successfully");
+    }
+
+    private void ApplyCameraSettings()
+    {
+        if (minimapCamera == null)
+            return;
+
+        if (minimapExpanded)
+        {
+            currentExpandedZoom = Mathf.Clamp(currentExpandedZoom, expandedZoomMin, expandedZoomMax);
+            minimapCamera.orthographicSize = currentExpandedZoom;
+            Vector3 currentPos = minimapCamera.transform.position;
+            minimapCamera.transform.position = new Vector3(currentPos.x, expandedCameraHeight, currentPos.z);
+        }
+        else
+        {
+            currentCollapsedZoom = Mathf.Clamp(currentCollapsedZoom, collapsedZoomMin, collapsedZoomMax);
+            minimapCamera.orthographicSize = currentCollapsedZoom;
+        }
+    }
+
+    private void OnValidate()
+    {
+        collapsedCameraHeight = Mathf.Max(1f, collapsedCameraHeight);
+        expandedCameraHeight = Mathf.Max(collapsedCameraHeight, expandedCameraHeight);
+        defaultOrthographicSize = Mathf.Max(1f, defaultOrthographicSize);
+        expandedOrthographicSize = Mathf.Max(defaultOrthographicSize, expandedOrthographicSize);
+        collapsedZoomStep = Mathf.Max(0.5f, collapsedZoomStep);
+        expandedZoomStep = Mathf.Max(0.5f, expandedZoomStep);
+        collapsedZoomMin = Mathf.Clamp(collapsedZoomMin, 1f, collapsedZoomMax);
+        collapsedZoomMax = Mathf.Max(collapsedZoomMin, collapsedZoomMax);
+        expandedZoomMin = Mathf.Clamp(expandedZoomMin, 1f, expandedZoomMax);
+        expandedZoomMax = Mathf.Max(expandedZoomMin, expandedZoomMax);
+
+        if (Application.isPlaying && minimapCamera != null)
+        {
+            ApplyCameraSettings();
+        }
     }
 
     private void OnMinimapPreRender(Camera cam)
@@ -293,13 +370,14 @@ public class MinimapSystem : MonoBehaviour
         }
 
         RectTransform borderRect = minimapUIContainer.GetComponent<RectTransform>();
+        parentCanvasRect = parentCanvas as RectTransform;
         
         // Position at Top-Right by default
         borderRect.anchorMin = new Vector2(1f, 1f);
         borderRect.anchorMax = new Vector2(1f, 1f);
         borderRect.pivot = new Vector2(1f, 1f);
         borderRect.anchoredPosition = new Vector2(-20f, -20f); // offset from top-right corner
-        borderRect.sizeDelta = new Vector2(184f, 184f); // Width=184, Height=184
+        UpdateMinimapSize();
 
         Image borderImg = minimapUIContainer.GetComponent<Image>();
         if (borderImg == null) borderImg = minimapUIContainer.AddComponent<Image>();
@@ -338,6 +416,7 @@ public class MinimapSystem : MonoBehaviour
         RawImage mapRawImg = mapRenderGo.AddComponent<RawImage>();
         mapRawImg.texture = minimapTexture;
         mapRawImg.raycastTarget = false;
+        mapRawImg.color = Color.white;
 
         // 4. Create Player Arrow Indicator in Center of Map
         GameObject arrowGo = new GameObject("PlayerArrow", typeof(RectTransform));
@@ -386,6 +465,21 @@ public class MinimapSystem : MonoBehaviour
 
     private void Update()
     {
+        if (parentCanvasRect != null)
+        {
+            float canvasWidth = parentCanvasRect.rect.width;
+            float canvasHeight = parentCanvasRect.rect.height;
+            if (canvasWidth > 0f && canvasHeight > 0f)
+            {
+                float currentMinSize = Mathf.Min(canvasWidth, canvasHeight);
+                if (currentMinSize != lastCanvasSizeReference)
+                {
+                    UpdateMinimapSize();
+                    lastCanvasSizeReference = currentMinSize;
+                }
+            }
+        }
+
         // 1. Toggle minimap expand/collapse with M key
         if (Input.GetKeyDown(KeyCode.M) && !SettingsUI.IsSettingsOpen())
         {
@@ -415,7 +509,7 @@ public class MinimapSystem : MonoBehaviour
                 Vector3 targetPos = mainCamTransform.position;
                 
                 // Camera stays high above player, following X & Z
-                minimapCamera.transform.position = new Vector3(targetPos.x, targetPos.y + 50f, targetPos.z);
+                minimapCamera.transform.position = new Vector3(targetPos.x, targetPos.y + collapsedCameraHeight, targetPos.z);
 
                 // Rotate the player arrow to match player's Y viewing rotation
                 float targetRotationY = mainCamTransform.eulerAngles.y;
@@ -440,6 +534,8 @@ public class MinimapSystem : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
+        ApplyCameraSettings();
+
         // Hide player arrow when expanded
         if (playerArrowRect != null)
             playerArrowRect.gameObject.SetActive(false);
@@ -451,6 +547,8 @@ public class MinimapSystem : MonoBehaviour
         Cursor.lockState = originalCursorLockState;
         Cursor.visible = originalCursorVisibility;
 
+        ApplyCameraSettings();
+
         // Show player arrow when collapsed
         if (playerArrowRect != null)
             playerArrowRect.gameObject.SetActive(true);
@@ -460,16 +558,32 @@ public class MinimapSystem : MonoBehaviour
     {
         if (minimapCamera == null || !minimapExpanded) return;
 
-        // + key to zoom in
-        if (Input.GetKeyDown(KeyCode.Plus) || Input.GetKeyDown(KeyCode.Equals))
+        float zoomDelta = 0f;
+
+        bool zoomInHeld = Input.GetKey(KeyCode.Plus) || Input.GetKey(KeyCode.Equals) || Input.GetKey(KeyCode.KeypadPlus);
+        bool zoomOutHeld = Input.GetKey(KeyCode.Minus) || Input.GetKey(KeyCode.KeypadMinus);
+
+        if (zoomInHeld && !zoomOutHeld)
         {
-            minimapCamera.orthographicSize = Mathf.Clamp(minimapCamera.orthographicSize - 2f, 2f, 40f);
+            zoomDelta = -1f;
+        }
+        else if (zoomOutHeld && !zoomInHeld)
+        {
+            zoomDelta = 1f;
+        }
+        else
+        {
+            float scroll = Input.mouseScrollDelta.y;
+            if (Mathf.Abs(scroll) > 0.001f)
+            {
+                zoomDelta = scroll > 0f ? -1f : 1f;
+            }
         }
 
-        // - key to zoom out
-        if (Input.GetKeyDown(KeyCode.Minus))
+        if (zoomDelta != 0f)
         {
-            minimapCamera.orthographicSize = Mathf.Clamp(minimapCamera.orthographicSize + 2f, 2f, 40f);
+            currentExpandedZoom = Mathf.Clamp(currentExpandedZoom + (zoomDelta * expandedZoomStep), expandedZoomMin, expandedZoomMax);
+            minimapCamera.orthographicSize = currentExpandedZoom;
         }
     }
 
@@ -528,28 +642,28 @@ public class MinimapSystem : MonoBehaviour
         if (minimapUIContainer == null) return;
 
         RectTransform borderRect = minimapUIContainer.GetComponent<RectTransform>();
-        
+        float availableSize = parentCanvasRect != null ? Mathf.Min(parentCanvasRect.rect.width, parentCanvasRect.rect.height) : Mathf.Min(Screen.width, Screen.height);
+        float targetSize = minimapExpanded ? expandedSizeRatio : collapsedSizeRatio;
+        float clampedSize = Mathf.Clamp(availableSize * targetSize, minimapMinSize, minimapMaxSize);
+        clampedSize = Mathf.Min(clampedSize, availableSize - minimapPadding);
+
         if (minimapExpanded)
         {
-            // Expand to large square size while maintaining aspect ratio
-            // Calculate square size: use smaller of width/height minus padding
-            float maxDimension = Mathf.Min(Screen.width, Screen.height) - 100f;
-            
-            // Center on screen with square aspect ratio
+            // Expand to a responsive square size while keeping it within the canvas
             borderRect.anchorMin = new Vector2(0.5f, 0.5f);
             borderRect.anchorMax = new Vector2(0.5f, 0.5f);
             borderRect.pivot = new Vector2(0.5f, 0.5f);
             borderRect.anchoredPosition = Vector2.zero;
-            borderRect.sizeDelta = new Vector2(maxDimension, maxDimension);
+            borderRect.sizeDelta = new Vector2(clampedSize - minimapPadding, clampedSize - minimapPadding);
         }
         else
         {
-            // Return to small size at top-right
+            // Return to a small size at top-right
             borderRect.anchorMin = new Vector2(1f, 1f);
             borderRect.anchorMax = new Vector2(1f, 1f);
             borderRect.pivot = new Vector2(1f, 1f);
             borderRect.anchoredPosition = new Vector2(-20f, -20f);
-            borderRect.sizeDelta = new Vector2(184f, 184f);
+            borderRect.sizeDelta = new Vector2(clampedSize, clampedSize);
         }
     }
 
