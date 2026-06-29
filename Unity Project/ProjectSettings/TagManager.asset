@@ -14,6 +14,8 @@ TagManager:
   - kitchen
   - interior_door
   - exterior
+  - door_entry
+  - door_panel
   layers:
   - Default
   - TransparentFX

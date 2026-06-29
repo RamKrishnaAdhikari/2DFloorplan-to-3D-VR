@@ -1835,7 +1835,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 2057065646}
   m_HandleRect: {fileID: 2057065645}
   m_Direction: 2
-  m_Value: 1.0000004
+  m_Value: 1
   m_Size: 0.7504
   m_NumberOfSteps: 0
   m_OnValueChanged:
@@ -2698,7 +2698,7 @@ MonoBehaviour:
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 800, y: 600}
   m_ScreenMatchMode: 0
-  m_MatchWidthOrHeight: 0
+  m_MatchWidthOrHeight: 0.097
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96

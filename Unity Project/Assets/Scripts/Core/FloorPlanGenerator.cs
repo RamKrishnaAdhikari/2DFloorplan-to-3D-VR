@@ -396,6 +396,32 @@ public class FloorPlanGenerator : MonoBehaviour
         pivot.transform.parent        = this.transform;
         pivot.transform.localPosition = pivotPos;
 
+        float wallThicknessPx = isHorizontal ? d : w;
+        GameObject entryPoint = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        entryPoint.transform.parent        = this.transform;
+        entryPoint.name                    = "door_entrypoint";
+        entryPoint.tag                     = "door_entrypoint";
+        entryPoint.transform.localScale    = isHorizontal
+            ? new Vector3(doorWidth, panelH, wallThicknessPx)
+            : new Vector3(wallThicknessPx, panelH, doorWidth);
+        entryPoint.transform.localPosition = pivot.transform.localPosition + (panelOffset + panelPerpOffset);
+        entryPoint.layer = LayerMask.NameToLayer("MinimapDoorEntrypoint");
+        if (entryPoint.layer < 0)
+            entryPoint.layer = 31;
+
+        var entryPointMat = new Material(Shader.Find("Standard"));
+        entryPointMat.color = Color.red;
+        entryPointMat.renderQueue = 2500;
+        entryPoint.GetComponent<Renderer>().material = entryPointMat;
+
+        var entryPointCol = entryPoint.GetComponent<Collider>();
+        if (entryPointCol != null)
+            Destroy(entryPointCol);
+
+        var entryPointRb = entryPoint.GetComponent<Rigidbody>();
+        if (entryPointRb != null)
+            Destroy(entryPointRb);
+
         GameObject doorPanel = GameObject.CreatePrimitive(PrimitiveType.Cube);
         doorPanel.transform.parent        = pivot.transform;
         doorPanel.name                    = "door_panel";

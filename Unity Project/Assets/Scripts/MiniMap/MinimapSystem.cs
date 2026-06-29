@@ -69,6 +69,7 @@ public class MinimapSystem : MonoBehaviour
     private Material bluWindowMaterial;
     private Dictionary<Renderer, Material> originalMaterials = new Dictionary<Renderer, Material>();
     private Dictionary<Transform, Vector3> originalPositions = new Dictionary<Transform, Vector3>();
+    private int minimapDoorEntryLayer = -1;
 
     // Custom HUD Colors
     private Color hudBgColor = new Color(0.094f, 0.094f, 0.102f, 0.85f); // #18181A (Zinc-900)
@@ -192,6 +193,9 @@ public class MinimapSystem : MonoBehaviour
 
         // Direct output to render texture
         minimapCamera.targetTexture = minimapTexture;
+
+        EnsureMinimapDoorEntryLayer();
+        ConfigureCameraCullingMasks();
         
         // Hook into camera events to disable shadows during minimap rendering
         Camera.onPreRender -= OnMinimapPreRender;
@@ -247,8 +251,6 @@ public class MinimapSystem : MonoBehaviour
         {
             originalShadowQuality = QualitySettings.shadows;
             QualitySettings.shadows = ShadowQuality.Disable;
-            
-            // Swap materials for minimap visualization
             SwapMaterialsForMinimap();
         }
     }
@@ -258,8 +260,6 @@ public class MinimapSystem : MonoBehaviour
         if (cam == minimapCamera)
         {
             QualitySettings.shadows = originalShadowQuality;
-            
-            // Restore original materials
             RestoreMaterials();
         }
     }
@@ -305,15 +305,14 @@ public class MinimapSystem : MonoBehaviour
                 originalMaterials[renderer] = renderer.material;
                 renderer.material = darkWallMaterial;
             }
-            else if (renderer.CompareTag("door"))
+            else if (renderer.CompareTag("door_entrypoint"))
             {
                 originalMaterials[renderer] = renderer.material;
                 renderer.material = redDoorMaterial;
-                
-                // Offset door upward by wall height so it appears on top
-                Transform doorTransform = renderer.transform;
-                originalPositions[doorTransform] = doorTransform.position;
-                doorTransform.position += Vector3.up * wallHeight;
+
+                Transform entryTransform = renderer.transform;
+                originalPositions[entryTransform] = entryTransform.position;
+                entryTransform.position += Vector3.up * (wallHeight + 0.1f);
             }
             else if (renderer.CompareTag("window"))
             {
@@ -348,6 +347,31 @@ public class MinimapSystem : MonoBehaviour
             }
         }
         originalPositions.Clear();
+    }
+
+    private void EnsureMinimapDoorEntryLayer()
+    {
+        minimapDoorEntryLayer = LayerMask.NameToLayer("MinimapDoorEntrypoint");
+        if (minimapDoorEntryLayer < 0)
+            minimapDoorEntryLayer = 31;
+    }
+
+    private void ConfigureCameraCullingMasks()
+    {
+        if (minimapDoorEntryLayer < 0)
+            EnsureMinimapDoorEntryLayer();
+
+        int entryLayerMask = 1 << minimapDoorEntryLayer;
+        foreach (Camera cam in Camera.allCameras)
+        {
+            if (cam == null)
+                continue;
+
+            if (cam == minimapCamera)
+                cam.cullingMask |= entryLayerMask;
+            else
+                cam.cullingMask &= ~entryLayerMask;
+        }
     }
 
     private void CreateMinimapUI(Transform parentCanvas)
