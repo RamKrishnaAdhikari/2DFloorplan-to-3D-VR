@@ -477,7 +477,9 @@ public class FloorPlanGenerator : MonoBehaviour
 
         var controller = pivot.AddComponent<DoorController>();
         pivot.AddComponent<DoorTrigger>();
-        pivot.transform.localRotation = Quaternion.Euler(0, 90, 0);
+        pivot.transform.localRotation = isHorizontal
+            ? Quaternion.Euler(0, 90, 0)
+            : Quaternion.Euler(0, -90, 0);
     }
 
     void SpawnDoorFrameBar(Material mat, Vector3 localScale, Vector3 localPos, Vector3 perpOffset)
