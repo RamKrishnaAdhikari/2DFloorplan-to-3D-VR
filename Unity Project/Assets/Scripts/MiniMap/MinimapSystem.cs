@@ -3,6 +3,7 @@ using UnityEngine.UI;
 using TMPro;
 using UnityEngine.SceneManagement;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using System.Collections.Generic;
 
 public class MinimapSystem : MonoBehaviour
@@ -20,11 +21,13 @@ public class MinimapSystem : MonoBehaviour
     }
 
     private Camera minimapCamera;
+    private UniversalAdditionalCameraData minimapAdditionalCameraData;
     private RenderTexture minimapTexture;
     private GameObject minimapUIContainer;
     private RectTransform playerArrowRect;
     private RectTransform parentCanvasRect;
-    private ShadowQuality originalShadowQuality;
+    private UnityEngine.ShadowQuality originalShadowQuality;
+    private bool originalRenderShadows = true;
     private bool minimapExpanded = false;
     private CanvasGroup minimapCanvasGroup;
     private Vector2 minimapDragStart;
@@ -79,6 +82,8 @@ public class MinimapSystem : MonoBehaviour
     private Material redDoorMaterial;
     private Material bluWindowMaterial;
     private Dictionary<Renderer, Material> originalMaterials = new Dictionary<Renderer, Material>();
+    private Dictionary<Renderer, ShadowCastingMode> originalShadowCastingModes = new Dictionary<Renderer, ShadowCastingMode>();
+    private Dictionary<Renderer, bool> originalReceiveShadows = new Dictionary<Renderer, bool>();
     private Dictionary<Transform, Vector3> originalPositions = new Dictionary<Transform, Vector3>();
     private int minimapDoorEntryLayer = -1;
 
@@ -98,6 +103,10 @@ public class MinimapSystem : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
         SceneManager.sceneLoaded += OnSceneLoaded;
+        RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
+        RenderPipelineManager.beginCameraRendering += OnBeginCameraRendering;
+        RenderPipelineManager.endCameraRendering -= OnEndCameraRendering;
+        RenderPipelineManager.endCameraRendering += OnEndCameraRendering;
     }
 
     private void OnDestroy()
@@ -105,6 +114,8 @@ public class MinimapSystem : MonoBehaviour
         if (Instance == this)
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
+            RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
+            RenderPipelineManager.endCameraRendering -= OnEndCameraRendering;
             Camera.onPreRender -= OnMinimapPreRender;
             Camera.onPostRender -= OnMinimapPostRender;
             RestoreMaterials();
@@ -227,6 +238,12 @@ public class MinimapSystem : MonoBehaviour
         minimapCamera.clearFlags = CameraClearFlags.SolidColor;
         minimapCamera.backgroundColor = mapBgColor;
 
+        minimapAdditionalCameraData = minimapCamera.GetComponent<UniversalAdditionalCameraData>();
+        if (minimapAdditionalCameraData == null)
+        {
+            minimapAdditionalCameraData = minimapCamera.gameObject.AddComponent<UniversalAdditionalCameraData>();
+        }
+
         // Dynamically create a high-resolution Render Texture for a crisp minimap
         minimapTexture = new RenderTexture(renderTextureWidth, renderTextureHeight, 16, RenderTextureFormat.ARGB32);
         minimapTexture.filterMode = renderTextureFilterMode;
@@ -323,13 +340,27 @@ public class MinimapSystem : MonoBehaviour
         }
     }
 
+    private void OnBeginCameraRendering(ScriptableRenderContext context, Camera cam)
+    {
+        if (cam == minimapCamera)
+        {
+            ApplyMinimapRenderOverrides();
+        }
+    }
+
+    private void OnEndCameraRendering(ScriptableRenderContext context, Camera cam)
+    {
+        if (cam == minimapCamera)
+        {
+            RestoreMinimapRenderOverrides();
+        }
+    }
+
     private void OnMinimapPreRender(Camera cam)
     {
         if (cam == minimapCamera)
         {
-            originalShadowQuality = QualitySettings.shadows;
-            QualitySettings.shadows = ShadowQuality.Disable;
-            SwapMaterialsForMinimap();
+            ApplyMinimapRenderOverrides();
         }
     }
 
@@ -337,9 +368,32 @@ public class MinimapSystem : MonoBehaviour
     {
         if (cam == minimapCamera)
         {
-            QualitySettings.shadows = originalShadowQuality;
-            RestoreMaterials();
+            RestoreMinimapRenderOverrides();
         }
+    }
+
+    private void ApplyMinimapRenderOverrides()
+    {
+        originalShadowQuality = QualitySettings.shadows;
+        originalRenderShadows = minimapAdditionalCameraData != null ? minimapAdditionalCameraData.renderShadows : true;
+
+        QualitySettings.shadows = UnityEngine.ShadowQuality.Disable;
+        if (minimapAdditionalCameraData != null)
+        {
+            minimapAdditionalCameraData.renderShadows = false;
+        }
+
+        SwapMaterialsForMinimap();
+    }
+
+    private void RestoreMinimapRenderOverrides()
+    {
+        QualitySettings.shadows = originalShadowQuality;
+        if (minimapAdditionalCameraData != null)
+        {
+            minimapAdditionalCameraData.renderShadows = originalRenderShadows;
+        }
+        RestoreMaterials();
     }
 
     private void SwapMaterialsForMinimap()
@@ -347,32 +401,41 @@ public class MinimapSystem : MonoBehaviour
         // Find FloorPlanGenerator to get wall height
         FloorPlanGenerator floorplanGen = FindFirstObjectByType<FloorPlanGenerator>();
         float wallHeight = floorplanGen != null ? floorplanGen.wallHeight : 2.8f; // Default to 2.8 if not found
-        
-        // Create materials if not already created
-        if (darkWallMaterial == null)
+
+        Shader minimapShader = Shader.Find("Universal Render Pipeline/Lit");
+        if (minimapShader == null)
         {
-            darkWallMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            darkWallMaterial.SetColor("_BaseColor", new Color(0.1f, 0.1f, 0.1f, 1f)); // Very dark gray
+            minimapShader = Shader.Find("Standard");
+        }
+
+        // Create materials if not already created
+        if (darkWallMaterial == null && minimapShader != null)
+        {
+            darkWallMaterial = new Material(minimapShader);
+            ApplyMaterialColor(darkWallMaterial, new Color(0.1f, 0.1f, 0.1f, 1f)); // Very dark gray
+            ApplyMaterialSmoothness(darkWallMaterial, 0f);
             darkWallMaterial.renderQueue = 2000; // Standard opaque
         }
-        
-        if (redDoorMaterial == null)
+
+        if (redDoorMaterial == null && minimapShader != null)
         {
-            redDoorMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            redDoorMaterial.SetColor("_BaseColor", new Color(1f, 0.2f, 0.2f, 1f)); // Red
-            redDoorMaterial.SetFloat("_Smoothness", 0.3f); // Slight shine for visibility
+            redDoorMaterial = new Material(minimapShader);
+            ApplyMaterialColor(redDoorMaterial, new Color(1f, 0.2f, 0.2f, 1f)); // Red
+            ApplyMaterialSmoothness(redDoorMaterial, 0.3f); // Slight shine for visibility
             redDoorMaterial.renderQueue = 2500; // Render on top of walls
         }
-        
-        if (bluWindowMaterial == null)
+
+        if (bluWindowMaterial == null && minimapShader != null)
         {
-            bluWindowMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            bluWindowMaterial.SetColor("_BaseColor", new Color(0.2f, 0.6f, 1f, 1f)); // Cyan/Light Blue
-            bluWindowMaterial.SetFloat("_Smoothness", 0.5f); // More shine for windows
+            bluWindowMaterial = new Material(minimapShader);
+            ApplyMaterialColor(bluWindowMaterial, new Color(0.2f, 0.6f, 1f, 1f)); // Cyan/Light Blue
+            ApplyMaterialSmoothness(bluWindowMaterial, 0.5f); // More shine for windows
             bluWindowMaterial.renderQueue = 2501; // Render on top of doors too
         }
 
         originalMaterials.Clear();
+        originalShadowCastingModes.Clear();
+        originalReceiveShadows.Clear();
         originalPositions.Clear();
         Renderer[] allRenderers = FindObjectsByType<Renderer>(FindObjectsSortMode.None);
         
@@ -381,12 +444,20 @@ public class MinimapSystem : MonoBehaviour
             if (renderer.CompareTag("wall"))
             {
                 originalMaterials[renderer] = renderer.material;
+                originalShadowCastingModes[renderer] = renderer.shadowCastingMode;
+                originalReceiveShadows[renderer] = renderer.receiveShadows;
                 renderer.material = darkWallMaterial;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
             }
             else if (renderer.CompareTag("door_entrypoint"))
             {
                 originalMaterials[renderer] = renderer.material;
+                originalShadowCastingModes[renderer] = renderer.shadowCastingMode;
+                originalReceiveShadows[renderer] = renderer.receiveShadows;
                 renderer.material = redDoorMaterial;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
 
                 Transform entryTransform = renderer.transform;
                 originalPositions[entryTransform] = entryTransform.position;
@@ -395,13 +466,47 @@ public class MinimapSystem : MonoBehaviour
             else if (renderer.CompareTag("window"))
             {
                 originalMaterials[renderer] = renderer.material;
+                originalShadowCastingModes[renderer] = renderer.shadowCastingMode;
+                originalReceiveShadows[renderer] = renderer.receiveShadows;
                 renderer.material = bluWindowMaterial;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
                 
                 // Offset window upward by wall height so it appears on top
                 Transform windowTransform = renderer.transform;
                 originalPositions[windowTransform] = windowTransform.position;
                 windowTransform.position += Vector3.up * (wallHeight + 0.1f); // Slightly higher than doors
             }
+        }
+    }
+
+    private void ApplyMaterialColor(Material material, Color color)
+    {
+        if (material == null)
+            return;
+
+        if (material.HasProperty("_BaseColor"))
+        {
+            material.SetColor("_BaseColor", color);
+        }
+        else
+        {
+            material.color = color;
+        }
+    }
+
+    private void ApplyMaterialSmoothness(Material material, float smoothness)
+    {
+        if (material == null)
+            return;
+
+        if (material.HasProperty("_Smoothness"))
+        {
+            material.SetFloat("_Smoothness", smoothness);
+        }
+        else if (material.HasProperty("_Glossiness"))
+        {
+            material.SetFloat("_Glossiness", smoothness);
         }
     }
 
@@ -415,6 +520,24 @@ public class MinimapSystem : MonoBehaviour
             }
         }
         originalMaterials.Clear();
+
+        foreach (var kvp in originalShadowCastingModes)
+        {
+            if (kvp.Key != null)
+            {
+                kvp.Key.shadowCastingMode = kvp.Value;
+            }
+        }
+        originalShadowCastingModes.Clear();
+
+        foreach (var kvp in originalReceiveShadows)
+        {
+            if (kvp.Key != null)
+            {
+                kvp.Key.receiveShadows = kvp.Value;
+            }
+        }
+        originalReceiveShadows.Clear();
         
         // Restore original positions
         foreach (var kvp in originalPositions)
@@ -472,8 +595,12 @@ public class MinimapSystem : MonoBehaviour
         }
 
         RectTransform borderRect = minimapUIContainer.GetComponent<RectTransform>();
-        parentCanvasRect = parentCanvas as RectTransform;
-        
+        parentCanvasRect = parentCanvas != null ? parentCanvas.GetComponent<RectTransform>() : null;
+        if (parentCanvasRect == null && parentCanvas != null)
+        {
+            parentCanvasRect = parentCanvas as RectTransform;
+        }
+
         // Position at Top-Right by default
         borderRect.anchorMin = new Vector2(1f, 1f);
         borderRect.anchorMax = new Vector2(1f, 1f);
