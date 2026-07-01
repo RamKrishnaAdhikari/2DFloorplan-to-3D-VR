@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using UnityEngine.SceneManagement;
 
 public class VRSwitchPanel : MonoBehaviour
 {
@@ -27,24 +28,13 @@ public class VRSwitchPanel : MonoBehaviour
         var infoGO = new GameObject("Info");
         infoGO.transform.SetParent(contentAreaParent, false);
         var infoText = infoGO.AddComponent<TextMeshProUGUI>();
-        infoText.text = "Available VR Headsets:";
+        infoText.text = "Switch to VR-Scene";
         infoText.fontSize = 14;
         var infoLayout = infoGO.AddComponent<LayoutElement>();
         infoLayout.preferredHeight = 25;
         infoLayout.preferredWidth = 400;
 
-        // Placeholder for headset detection
-        var placeholderGO = new GameObject("HeadsetPlaceholder");
-        placeholderGO.transform.SetParent(contentAreaParent, false);
-        var placeholderText = placeholderGO.AddComponent<TextMeshProUGUI>();
-        placeholderText.text = "[Colleague will add headset detection UI here]";
-        placeholderText.fontSize = 12;
-        placeholderText.color = new Color(0.7f, 0.7f, 0.7f);
-        var placeholderLayout = placeholderGO.AddComponent<LayoutElement>();
-        placeholderLayout.preferredHeight = 50;
-        placeholderLayout.preferredWidth = 400;
-
-        // Connect Button
+        // Switch Button
         var buttonGO = new GameObject("ConnectButton");
         buttonGO.transform.SetParent(contentAreaParent, false);
         var buttonImage = buttonGO.AddComponent<Image>();
@@ -58,7 +48,7 @@ public class VRSwitchPanel : MonoBehaviour
         var buttonTextGO = new GameObject("Text");
         buttonTextGO.transform.SetParent(buttonGO.transform, false);
         var buttonText = buttonTextGO.AddComponent<TextMeshProUGUI>();
-        buttonText.text = "Connect to VR Headset";
+        buttonText.text = "Switch to VR";
         buttonText.fontSize = 14;
         buttonText.alignment = TextAlignmentOptions.Center;
         var buttonTextRect = buttonTextGO.GetComponent<RectTransform>();
@@ -67,9 +57,10 @@ public class VRSwitchPanel : MonoBehaviour
         buttonTextRect.offsetMin = Vector2.zero;
         buttonTextRect.offsetMax = Vector2.zero;
 
-        buttonComponent.onClick.AddListener(() => 
+        buttonComponent.onClick.AddListener(() =>
         {
-            Debug.Log("Connect to VR clicked - Colleague will implement VR detection here");
+            Debug.Log("Switch to VR clicked - loading MainVRScene");
+            SceneManager.LoadScene("MainVRScene");
         });
     }
 

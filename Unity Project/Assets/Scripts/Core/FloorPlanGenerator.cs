@@ -286,16 +286,23 @@ public class FloorPlanGenerator : MonoBehaviour
         obj.transform.localScale    = new Vector3(w, winH, d);
         obj.transform.localPosition = new Vector3(glassX, cy, glassZ);
 
-        var mat = new Material(Shader.Find("Standard"));
-        mat.color = new Color(0.6f, 0.8f, 1f, 0.15f); // helleres, durchsichtigeres Blau
+        var mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+        mat.SetColor("_BaseColor", new Color(0.6f, 0.8f, 1f, 0.15f)); // helleres, durchsichtigeres Blau
         mat.SetFloat("_Metallic", 0.2f);
-        mat.SetFloat("_Glossiness", 0.9f);
-        mat.SetFloat("_Mode", 3);
+        mat.SetFloat("_Smoothness", 0.9f);
+        mat.SetFloat("_Surface", 1f);
+        mat.SetFloat("_Blend", 0f);
+        mat.SetOverrideTag("RenderType", "Transparent");
         mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
         mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
         mat.SetInt("_ZWrite", 0);
+        mat.DisableKeyword("_ALPHATEST_ON");
+        mat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+        mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
         mat.EnableKeyword("_ALPHABLEND_ON");
-        mat.renderQueue = 3000;
+
+        mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+
         obj.GetComponent<Renderer>().material = mat;
 
         // --- Fensterrahmen ---
@@ -303,8 +310,8 @@ public class FloorPlanGenerator : MonoBehaviour
         float frameY  = 0.05f;         // 5cm Rahmenstärke in Y
         float framePx = 0.05f / scale; // 5cm Rahmenstärke in X/Z (Pixel)
 
-        var frameMat = new Material(Shader.Find("Standard"));
-        frameMat.color = new Color(0.2f, 0.2f, 0.2f); // dunkelgrau
+        var frameMat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+        frameMat.SetColor("_BaseColor", new Color(0.2f, 0.2f, 0.2f)); // dunkelgrau
 
         // Gleicher Versatz senkrecht zur Wand wie beim Glas, um Z-Fighting an den Rändern zu vermeiden.
         Vector3 perpOffset = isHorizontal
@@ -458,8 +465,8 @@ public class FloorPlanGenerator : MonoBehaviour
             ? new Vector3(doorWidth - handleInset, handleHeight, doorThickness / 2f + handlePx / 2f)
             : new Vector3(doorThickness / 2f + handlePx / 2f, handleHeight, -(doorWidth - handleInset));
 
-        var handleMat = new Material(Shader.Find("Standard"));
-        handleMat.color = new Color(0.15f, 0.15f, 0.15f); // dunkler Griff
+        var handleMat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+        handleMat.SetColor("_BaseColor", new Color(0.2f, 0.2f, 0.2f)); // dunkelgrau
         handle.GetComponent<Renderer>().material = handleMat;
 
         var handleCol = handle.GetComponent<Collider>();
@@ -475,8 +482,8 @@ public class FloorPlanGenerator : MonoBehaviour
         float frameY  = 0.05f;         // 5cm Rahmenstärke in Y (Meter)
         float framePx = 0.05f / scale; // 5cm Rahmenstärke in X/Z (Pixel)
 
-        var frameMat = new Material(Shader.Find("Standard"));
-        frameMat.color = new Color(0.2f, 0.2f, 0.2f); // dunkelgrau
+        var frameMat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+        frameMat.SetColor("_BaseColor", new Color(0.2f, 0.2f, 0.2f)); // dunkelgrau
 
         // Versatz senkrecht zur Wand gegen Z-Fighting an den Rändern.
         Vector3 perpOffset = isHorizontal
@@ -543,8 +550,8 @@ public class FloorPlanGenerator : MonoBehaviour
 
         roomObj.AddComponent<MeshFilter>();
         var mr  = roomObj.AddComponent<MeshRenderer>();
-        mr.material = new Material(Shader.Find("Standard"));
-
+        mr.material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+        
         Color c = room.room_type switch
         {
             "kitchen"     => new Color(1f,   0.8f, 0f),

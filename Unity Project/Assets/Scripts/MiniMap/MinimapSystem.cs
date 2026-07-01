@@ -60,6 +60,17 @@ public class MinimapSystem : MonoBehaviour
     [SerializeField] private bool renderTextureUseMipMaps = false;
     [SerializeField] private int renderTextureAntiAliasing = 1;
 
+    [Header("VR Smartwatch Settings")]
+    [SerializeField] private string vrSceneName = "MainVRScene";
+    [SerializeField] private string wristAnchorName = "Left Controller";
+    [SerializeField] private Vector3 wristLocalPosition = new Vector3(0f, 0.03f, 0.06f);
+    [SerializeField] private Vector3 wristLocalEulerAngles = new Vector3(90f, 0f, 0f);
+    [SerializeField] private float smartwatchCanvasScale = 0.0012f;
+    [SerializeField] private Vector2 smartwatchCanvasSize = new Vector2(300f, 300f);
+
+    private bool isVRScene = false;
+    private Transform wristAnchor;
+
     private float currentCollapsedZoom;
     private float currentExpandedZoom;
     private float lastCanvasSizeReference = -1f;
@@ -144,17 +155,43 @@ public class MinimapSystem : MonoBehaviour
             return;
         }
 
-        // 3. Find canvas in current scene
-        Canvas canvas = FindFirstObjectByType<Canvas>();
-        if (canvas == null)
+        // 2b. Detect VR scene -> minimap becomes a wrist-mounted smartwatch instead of a screen HUD
+        isVRScene = sceneName == vrSceneName;
+        wristAnchor = null;
+
+        Canvas canvas;
+
+        if (isVRScene)
         {
-            Debug.LogWarning("MinimapSystem: No Canvas found. Creating a fallback HUD Canvas...");
-            GameObject canvasGo = new GameObject("HUDCanvas");
+            // Always build a dedicated World Space canvas for the smartwatch.
+            // Screen Space Overlay canvases are never rendered to the HMD, so we don't reuse any existing UI canvas here.
+            GameObject canvasGo = new GameObject("Minimap_SmartwatchCanvas");
             canvas = canvasGo.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.renderMode = RenderMode.WorldSpace;
+
+            RectTransform canvasRect = canvasGo.GetComponent<RectTransform>();
+            canvasRect.sizeDelta = smartwatchCanvasSize;
+
             canvasGo.AddComponent<CanvasScaler>();
             canvasGo.AddComponent<GraphicRaycaster>();
-            minimapUIContainer = canvasGo;
+
+            // minimapUIContainer stays null here on purpose so CreateMinimapUI() builds
+            // a fresh border panel as a child of this canvas (same path as the "existing canvas found" case below).
+        }
+        else
+        {
+            // 3. Find canvas in current scene
+            canvas = FindFirstObjectByType<Canvas>();
+            if (canvas == null)
+            {
+                Debug.LogWarning("MinimapSystem: No Canvas found. Creating a fallback HUD Canvas...");
+                GameObject canvasGo = new GameObject("HUDCanvas");
+                canvas = canvasGo.AddComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvasGo.AddComponent<CanvasScaler>();
+                canvasGo.AddComponent<GraphicRaycaster>();
+                minimapUIContainer = canvasGo;
+            }
         }
 
         // 4. Create Camera and Render Texture
@@ -162,6 +199,12 @@ public class MinimapSystem : MonoBehaviour
 
         // 5. Create Canvas UI components
         CreateMinimapUI(canvas.transform);
+
+        // 6. In VR, mount the finished canvas onto the wrist controller
+        if (isVRScene)
+        {
+            AttachToWrist(canvas.transform);
+        }
     }
 
     private void CreateMinimapCamera()
@@ -205,6 +248,41 @@ public class MinimapSystem : MonoBehaviour
         
         ApplyCameraSettings();
         Debug.Log("MinimapSystem: Minimap Camera and Render Texture created successfully");
+    }
+
+    private void AttachToWrist(Transform canvasTransform)
+    {
+        wristAnchor = FindWristAnchor();
+
+        if (wristAnchor == null)
+        {
+            Debug.LogWarning($"MinimapSystem: Could not find wrist anchor '{wristAnchorName}' in scene '{SceneManager.GetActiveScene().name}'. Smartwatch canvas will stay unparented at the world origin.");
+            return;
+        }
+
+        canvasTransform.SetParent(wristAnchor, false);
+        canvasTransform.localPosition = wristLocalPosition;
+        canvasTransform.localRotation = Quaternion.Euler(wristLocalEulerAngles);
+        canvasTransform.localScale = Vector3.one * smartwatchCanvasScale;
+
+        Debug.Log($"MinimapSystem: Smartwatch canvas attached to '{wristAnchor.name}'");
+    }
+
+    private Transform FindWristAnchor()
+    {
+        GameObject anchorGo = GameObject.Find(wristAnchorName);
+        if (anchorGo != null)
+            return anchorGo.transform;
+
+        // Fallback: search inactive/nested objects too, in case the controller hierarchy isn't at scene root
+        Transform[] allTransforms = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (Transform t in allTransforms)
+        {
+            if (t.name == wristAnchorName)
+                return t;
+        }
+
+        return null;
     }
 
     private void ApplyCameraSettings()
@@ -273,24 +351,24 @@ public class MinimapSystem : MonoBehaviour
         // Create materials if not already created
         if (darkWallMaterial == null)
         {
-            darkWallMaterial = new Material(Shader.Find("Standard"));
-            darkWallMaterial.color = new Color(0.1f, 0.1f, 0.1f, 1f); // Very dark gray
+            darkWallMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            darkWallMaterial.SetColor("_BaseColor", new Color(0.1f, 0.1f, 0.1f, 1f)); // Very dark gray
             darkWallMaterial.renderQueue = 2000; // Standard opaque
         }
         
         if (redDoorMaterial == null)
         {
-            redDoorMaterial = new Material(Shader.Find("Standard"));
-            redDoorMaterial.color = new Color(1f, 0.2f, 0.2f, 1f); // Red
-            redDoorMaterial.SetFloat("_Glossiness", 0.3f); // Slight shine for visibility
+            redDoorMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            redDoorMaterial.SetColor("_BaseColor", new Color(1f, 0.2f, 0.2f, 1f)); // Red
+            redDoorMaterial.SetFloat("_Smoothness", 0.3f); // Slight shine for visibility
             redDoorMaterial.renderQueue = 2500; // Render on top of walls
         }
         
         if (bluWindowMaterial == null)
         {
-            bluWindowMaterial = new Material(Shader.Find("Standard"));
-            bluWindowMaterial.color = new Color(0.2f, 0.6f, 1f, 1f); // Cyan/Light Blue
-            bluWindowMaterial.SetFloat("_Glossiness", 0.5f); // More shine for windows
+            bluWindowMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            bluWindowMaterial.SetColor("_BaseColor", new Color(0.2f, 0.6f, 1f, 1f)); // Cyan/Light Blue
+            bluWindowMaterial.SetFloat("_Smoothness", 0.5f); // More shine for windows
             bluWindowMaterial.renderQueue = 2501; // Render on top of doors too
         }
 
@@ -504,8 +582,8 @@ public class MinimapSystem : MonoBehaviour
             }
         }
 
-        // 1. Toggle minimap expand/collapse with M key
-        if (Input.GetKeyDown(KeyCode.M) && !SettingsUI.IsSettingsOpen())
+        // 1. Toggle minimap expand/collapse with M key (desktop/FPV only - the smartwatch has no expand state)
+        if (!isVRScene && Input.GetKeyDown(KeyCode.M) && !SettingsUI.IsSettingsOpen())
         {
             minimapExpanded = !minimapExpanded;
             UpdateMinimapSize();
@@ -666,6 +744,19 @@ public class MinimapSystem : MonoBehaviour
         if (minimapUIContainer == null) return;
 
         RectTransform borderRect = minimapUIContainer.GetComponent<RectTransform>();
+
+        if (isVRScene)
+        {
+            // Smartwatch face: fill the whole (small, world-space) canvas, no top-right/expand behavior needed.
+            borderRect.anchorMin = Vector2.zero;
+            borderRect.anchorMax = Vector2.one;
+            borderRect.pivot = new Vector2(0.5f, 0.5f);
+            borderRect.anchoredPosition = Vector2.zero;
+            borderRect.offsetMin = Vector2.zero;
+            borderRect.offsetMax = Vector2.zero;
+            return;
+        }
+
         float availableSize = parentCanvasRect != null ? Mathf.Min(parentCanvasRect.rect.width, parentCanvasRect.rect.height) : Mathf.Min(Screen.width, Screen.height);
         float targetSize = minimapExpanded ? expandedSizeRatio : collapsedSizeRatio;
         float clampedSize = Mathf.Clamp(availableSize * targetSize, minimapMinSize, minimapMaxSize);
