@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class SettingsUI : MonoBehaviour
@@ -8,6 +9,7 @@ public class SettingsUI : MonoBehaviour
     [SerializeField] private GameObject settingsPanel;
     [SerializeField] private Button playerSettingsButton;
     [SerializeField] private Button switchToVRButton;
+    [SerializeField] private Button backToMainMenuButton;
     [SerializeField] private Transform contentAreaParent;
     [SerializeField] private GameObject xrInteractionSimulator;
 
@@ -39,6 +41,9 @@ public class SettingsUI : MonoBehaviour
 
         if (switchToVRButton != null)
             switchToVRButton.onClick.AddListener(() => ShowSwitchToVR());
+
+        if (backToMainMenuButton != null)
+            backToMainMenuButton.onClick.AddListener(LoadMainMenuScene);
 
         Debug.Log("SettingsUI initialized");
     }
@@ -107,6 +112,11 @@ public class SettingsUI : MonoBehaviour
         ClearContentPanel();
         currentCategory = "SwitchToVR";
         VRSwitchPanel.CreateContent(contentAreaParent);
+    }
+
+    private void LoadMainMenuScene()
+    {
+        SceneManager.LoadScene("FilePickerScene");
     }
 
     private void ClearContentPanel()
