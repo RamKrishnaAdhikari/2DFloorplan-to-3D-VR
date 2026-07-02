@@ -299,17 +299,66 @@
   ],
   "rooms": [
     {
-      "maxX": 432,
-      "maxY": 472,
       "minX": 203,
+      "maxX": 430,
       "minY": 79,
+      "maxY": 283,
       "room_type": "room"
     },
     {
+      "minX": 430,
       "maxX": 596,
-      "maxY": 472,
-      "minX": 432,
       "minY": 135,
+      "maxY": 283,
+      "room_type": "room"
+    },
+    {
+      "minX": 203,
+      "maxX": 344,
+      "minY": 283,
+      "maxY": 388,
+      "room_type": "room"
+    },
+    {
+      "minX": 203,
+      "maxX": 344,
+      "minY": 388,
+      "maxY": 472,
+      "room_type": "room"
+    },
+    {
+      "minX": 344,
+      "maxX": 405,
+      "minY": 283,
+      "maxY": 389,
+      "room_type": "room"
+    },
+    {
+      "minX": 405,
+      "maxX": 500,
+      "minY": 283,
+      "maxY": 334,
+      "room_type": "room"
+    },
+    {
+      "minX": 405,
+      "maxX": 500,
+      "minY": 334,
+      "maxY": 389,
+      "room_type": "room"
+    },
+    {
+      "minX": 500,
+      "maxX": 596,
+      "minY": 283,
+      "maxY": 472,
+      "room_type": "room"
+    },
+    {
+      "minX": 344,
+      "maxX": 500,
+      "minY": 389,
+      "maxY": 472,
       "room_type": "room"
     }
   ]
