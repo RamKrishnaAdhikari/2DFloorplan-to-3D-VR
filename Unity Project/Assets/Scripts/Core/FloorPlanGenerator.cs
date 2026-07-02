@@ -538,19 +538,17 @@ public class FloorPlanGenerator : MonoBehaviour
     
     void SpawnRoom(FloorplanRoom room)
     {
+        if (string.IsNullOrEmpty(room.room_type) || room.room_type == "outdoor")
+            return;
+
         float w  = room.maxX - room.minX;
         float d  = room.maxY - room.minY;
         float cx = room.minX + w / 2f;
         float cz = -(room.minY + d / 2f);
 
-        GameObject roomObj = new GameObject(room.room_type);
-        roomObj.transform.parent        = this.transform;
-        roomObj.transform.localPosition = new Vector3(cx, 0, cz);
-        roomObj.transform.localScale    = new Vector3(w, 0.1f, d);
-
-        roomObj.AddComponent<MeshFilter>();
-        var mr  = roomObj.AddComponent<MeshRenderer>();
-        mr.material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+        // Get Material and Color
+        Shader urpLitShader = Shader.Find("Universal Render Pipeline/Lit");
+        Material roomMat = new Material(urpLitShader != null ? urpLitShader : Shader.Find("Standard"));
         
         Color c = room.room_type switch
         {
@@ -560,7 +558,23 @@ public class FloorPlanGenerator : MonoBehaviour
             "bath"        => new Color(0.4f, 0.8f, 1f),
             _             => new Color(0.9f, 0.9f, 0.9f),
         };
-        mr.material.color = c;
+        roomMat.color = c;
+
+        // Floor
+        GameObject roomObj = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        roomObj.name = room.room_type + "_floor";
+        roomObj.transform.parent        = this.transform;
+        roomObj.transform.localPosition = new Vector3(cx, 0.01f, cz);
+        roomObj.transform.localScale    = new Vector3(w, 0.02f, d);
+        roomObj.GetComponent<MeshRenderer>().material = roomMat;
+
+        // Roof
+        GameObject roofObj = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        roofObj.name = room.room_type + "_roof";
+        roofObj.transform.parent        = this.transform;
+        roofObj.transform.localPosition = new Vector3(cx, wallHeight + 0.01f, cz);
+        roofObj.transform.localScale    = new Vector3(w, 0.02f, d);
+        roofObj.GetComponent<MeshRenderer>().material = roomMat;
     }
 
     // 

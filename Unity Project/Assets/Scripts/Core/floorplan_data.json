@@ -1,511 +1,276 @@
 {
-    "items": [
-        {
-            "type": "wall",
-            "points": [
-                589,
-                286,
-                603,
-                286,
-                603,
-                479,
-                589,
-                479
-            ]
-        },
-        {
-            "type": "wall",
-            "points": [
-                501,
-                465,
-                603,
-                465,
-                603,
-                479,
-                501,
-                479
-            ]
-        },
-        {
-            "type": "wall",
-            "points": [
-                196,
-                388,
-                210,
-                388,
-                210,
-                465,
-                196,
-                465
-            ]
-        },
-        {
-            "type": "wall",
-            "points": [
-                196,
-                465,
-                348,
-                465,
-                348,
-                479,
-                196,
-                479
-            ]
-        },
-        {
-            "type": "wall",
-            "points": [
-                344,
-                282,
-                436,
-                282,
-                436,
-                286,
-                344,
-                286
-            ]
-        },
-        {
-            "type": "wall",
-            "points": [
-                344,
-                282,
-                348,
-                282,
-                348,
-                392,
-                344,
-                392
-            ]
-        },
-        {
-            "type": "wall",
-            "points": [
-                196,
-                72,
-                440,
-                72,
-                440,
-                86,
-                196,
-                86
-            ]
-        },
-        {
-            "type": "wall",
-            "points": [
-                196,
-                72,
-                210,
-                72,
-                210,
-                388,
-                196,
-                388
-            ]
-        },
-        {
-            "type": "wall",
-            "points": [
-                404,
-                333,
-                506,
-                333,
-                506,
-                337,
-                404,
-                337
-            ]
-        },
-        {
-            "type": "wall",
-            "points": [
-                404,
-                333,
-                408,
-                333,
-                408,
-                391,
-                404,
-                391
-            ]
-        },
-        {
-            "type": "wall",
-            "points": [
-                426,
-                86,
-                440,
-                86,
-                440,
-                129,
-                426,
-                129
-            ]
-        },
-        {
-            "type": "wall",
-            "points": [
-                590,
-                141,
-                602,
-                141,
-                602,
-                286,
-                590,
-                286
-            ]
-        },
-        {
-            "type": "wall",
-            "points": [
-                426,
-                129,
-                602,
-                129,
-                602,
-                141,
-                426,
-                141
-            ]
-        },
-        {
-            "type": "wall",
-            "points": [
-                500,
-                282,
-                603,
-                282,
-                603,
-                286,
-                500,
-                286
-            ]
-        },
-        {
-            "type": "wall",
-            "points": [
-                500,
-                286,
-                506,
-                286,
-                506,
-                337,
-                500,
-                337
-            ]
-        },
-        {
-            "type": "wall",
-            "points": [
-                430,
-                282,
-                506,
-                282,
-                506,
-                286,
-                430,
-                286
-            ]
-        },
-        {
-            "type": "wall",
-            "points": [
-                501,
-                337,
-                505,
-                337,
-                505,
-                465,
-                501,
-                465
-            ]
-        },
-        {
-            "type": "wall",
-            "points": [
-                344,
-                392,
-                348,
-                392,
-                348,
-                467,
-                344,
-                467
-            ]
-        },
-        {
-            "type": "wall",
-            "points": [
-                196,
-                388,
-                348,
-                388,
-                348,
-                392,
-                196,
-                392
-            ]
-        },
-        {
-            "type": "wall",
-            "points": [
-                430,
-                129,
-                436,
-                129,
-                436,
-                282,
-                430,
-                282
-            ]
-        },
-        {
-            "type": "wall",
-            "points": [
-                404,
-                465,
-                505,
-                465,
-                505,
-                479,
-                404,
-                479
-            ]
-        },
-        {
-            "type": "wall",
-            "points": [
-                344,
-                467,
-                408,
-                467,
-                408,
-                477,
-                344,
-                477
-            ]
-        },
-        {
-            "type": "wall",
-            "points": [
-                404,
-                391,
-                408,
-                391,
-                408,
-                465,
-                404,
-                465
-            ]
-        },
-        {
-            "type": "wall",
-            "points": [
-                320,
-                364,
-                343,
-                364,
-                343,
-                387,
-                320,
-                387
-            ]
-        },
-        {
-            "type": "wall",
-            "points": [
-                251,
-                367,
-                320,
-                367,
-                320,
-                387,
-                251,
-                387
-            ]
-        },
-        {
-            "type": "window",
-            "points": [
-                589,
-                363,
-                603,
-                363,
-                603,
-                409,
-                589,
-                409
-            ]
-        },
-        {
-            "type": "window",
-            "points": [
-                279,
-                465,
-                312,
-                465,
-                312,
-                479,
-                279,
-                479
-            ]
-        },
-        {
-            "type": "door",
-            "points": [
-                360,
-                282,
-                415,
-                282,
-                415,
-                286,
-                360,
-                286
-            ]
-        },
-        {
-            "type": "window",
-            "points": [
-                285,
-                72,
-                352,
-                72,
-                352,
-                86,
-                285,
-                86
-            ]
-        },
-        {
-            "type": "window",
-            "points": [
-                196,
-                208,
-                210,
-                208,
-                210,
-                241,
-                196,
-                241
-            ]
-        },
-        {
-            "type": "window",
-            "points": [
-                196,
-                268,
-                210,
-                268,
-                210,
-                301,
-                196,
-                301
-            ]
-        },
-        {
-            "type": "window",
-            "points": [
-                196,
-                327,
-                210,
-                327,
-                210,
-                361,
-                196,
-                361
-            ]
-        },
-        {
-            "type": "door",
-            "points": [
-                463,
-                333,
-                493,
-                333,
-                493,
-                337,
-                463,
-                337
-            ]
-        },
-        {
-            "type": "window",
-            "points": [
-                488,
-                129,
-                556,
-                129,
-                556,
-                141,
-                488,
-                141
-            ]
-        },
-        {
-            "type": "door",
-            "points": [
-                500,
-                294,
-                506,
-                294,
-                506,
-                324,
-                500,
-                324
-            ]
-        },
-        {
-            "type": "door",
-            "points": [
-                463,
-                282,
-                492,
-                282,
-                492,
-                286,
-                463,
-                286
-            ]
-        },
-        {
-            "type": "door",
-            "points": [
-                344,
-                400,
-                348,
-                400,
-                348,
-                430,
-                344,
-                430
-            ]
-        },
-        {
-            "type": "window",
-            "points": [
-                439,
-                465,
-                472,
-                465,
-                472,
-                479,
-                439,
-                479
-            ]
-        },
-        {
-            "type": "door",
-            "points": [
-                360,
-                467,
-                395,
-                467,
-                395,
-                477,
-                360,
-                477
-            ]
-        }
-    ]
+  "items": [
+    {
+      "maxX": 602,
+      "maxY": 479,
+      "minX": 590,
+      "minY": 285,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 602,
+      "maxY": 479,
+      "minX": 501,
+      "minY": 465,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 210,
+      "maxY": 465,
+      "minX": 196,
+      "minY": 388,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 348,
+      "maxY": 479,
+      "minX": 196,
+      "minY": 465,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 435,
+      "maxY": 286,
+      "minX": 344,
+      "minY": 282,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 348,
+      "maxY": 392,
+      "minX": 344,
+      "minY": 282,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 505,
+      "maxY": 338,
+      "minX": 405,
+      "minY": 334,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 409,
+      "maxY": 391,
+      "minX": 405,
+      "minY": 334,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 435,
+      "maxY": 86,
+      "minX": 196,
+      "minY": 72,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 210,
+      "maxY": 388,
+      "minX": 196,
+      "minY": 72,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 602,
+      "maxY": 285,
+      "minX": 590,
+      "minY": 135,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 435,
+      "maxY": 282,
+      "minX": 429,
+      "minY": 86,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 602,
+      "maxY": 285,
+      "minX": 501,
+      "minY": 283,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 505,
+      "maxY": 338,
+      "minX": 501,
+      "minY": 286,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 505,
+      "maxY": 286,
+      "minX": 429,
+      "minY": 282,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 505,
+      "maxY": 465,
+      "minX": 501,
+      "minY": 338,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 348,
+      "maxY": 465,
+      "minX": 344,
+      "minY": 392,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 348,
+      "maxY": 392,
+      "minX": 196,
+      "minY": 388,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 505,
+      "maxY": 479,
+      "minX": 344,
+      "minY": 465,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 602,
+      "maxY": 409,
+      "minX": 590,
+      "minY": 364,
+      "subtype": "standard",
+      "type": "window"
+    },
+    {
+      "maxX": 312,
+      "maxY": 479,
+      "minX": 279,
+      "minY": 465,
+      "subtype": "standard",
+      "type": "window"
+    },
+    {
+      "maxX": 416,
+      "maxY": 286,
+      "minX": 360,
+      "minY": 282,
+      "subtype": "interior_door",
+      "type": "door"
+    },
+    {
+      "maxX": 492,
+      "maxY": 338,
+      "minX": 463,
+      "minY": 334,
+      "subtype": "interior_door",
+      "type": "door"
+    },
+    {
+      "maxX": 352,
+      "maxY": 86,
+      "minX": 285,
+      "minY": 72,
+      "subtype": "standard",
+      "type": "window"
+    },
+    {
+      "maxX": 210,
+      "maxY": 241,
+      "minX": 196,
+      "minY": 207,
+      "subtype": "standard",
+      "type": "window"
+    },
+    {
+      "maxX": 210,
+      "maxY": 301,
+      "minX": 196,
+      "minY": 268,
+      "subtype": "standard",
+      "type": "window"
+    },
+    {
+      "maxX": 210,
+      "maxY": 361,
+      "minX": 196,
+      "minY": 327,
+      "subtype": "standard",
+      "type": "window"
+    },
+    {
+      "maxX": 505,
+      "maxY": 324,
+      "minX": 501,
+      "minY": 294,
+      "subtype": "interior_door",
+      "type": "door"
+    },
+    {
+      "maxX": 492,
+      "maxY": 286,
+      "minX": 463,
+      "minY": 282,
+      "subtype": "interior_door",
+      "type": "door"
+    },
+    {
+      "maxX": 348,
+      "maxY": 430,
+      "minX": 344,
+      "minY": 400,
+      "subtype": "interior_door",
+      "type": "door"
+    },
+    {
+      "maxX": 472,
+      "maxY": 479,
+      "minX": 439,
+      "minY": 465,
+      "subtype": "standard",
+      "type": "window"
+    },
+    {
+      "maxX": 394,
+      "maxY": 479,
+      "minX": 360,
+      "minY": 465,
+      "subtype": "interior_door",
+      "type": "door"
+    }
+  ],
+  "rooms": [
+    {
+      "maxX": 432,
+      "maxY": 472,
+      "minX": 203,
+      "minY": 79,
+      "room_type": "room"
+    },
+    {
+      "maxX": 596,
+      "maxY": 472,
+      "minX": 432,
+      "minY": 135,
+      "room_type": "room"
+    }
+  ]
 }
