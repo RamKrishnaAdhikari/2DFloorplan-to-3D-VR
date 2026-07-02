@@ -1463,7 +1463,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 2057065646}
   m_HandleRect: {fileID: 2057065645}
   m_Direction: 2
-  m_Value: 1
+  m_Value: 1.0000004
   m_Size: 0.7504
   m_NumberOfSteps: 0
   m_OnValueChanged:
@@ -1972,6 +1972,8 @@ MonoBehaviour:
   wallMaterial: {fileID: 2100000, guid: 3983dada906e5c9659a05147d8f5dca0, type: 2}
   windowMaterial: {fileID: 2100000, guid: e2a59445a49f110e4a1a617fb478d630, type: 2}
   doorMaterial: {fileID: 2100000, guid: 93dc736e2297dfe7596ab99eae9167f4, type: 2}
+  floorMaterial: {fileID: 2100000, guid: 4ed2f4490401126f19d9fae32f32cd29, type: 2}
+  roofMaterial: {fileID: 2100000, guid: 93dc736e2297dfe7596ab99eae9167f4, type: 2}
 --- !u!1 &1711955982
 GameObject:
   m_ObjectHideFlags: 0

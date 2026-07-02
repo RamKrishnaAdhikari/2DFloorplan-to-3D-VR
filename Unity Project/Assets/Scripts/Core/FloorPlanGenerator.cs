@@ -85,6 +85,7 @@ public class FloorPlanGenerator : MonoBehaviour
         FloorplanData data = JsonUtility.FromJson<FloorplanData>(jsonText);
         Generate3D(data);
         OnStartFinished?.Invoke();
+        
     }
 
     void Generate3D(FloorplanData data)
@@ -566,6 +567,7 @@ public class FloorPlanGenerator : MonoBehaviour
         roomObj.transform.parent        = this.transform;
         roomObj.transform.localPosition = new Vector3(cx, 0.01f, cz);
         roomObj.transform.localScale    = new Vector3(w, 0.02f, d);
+        roomObj.tag = "floor";
         roomObj.GetComponent<MeshRenderer>().material = roomMat;
 
         // Roof
@@ -574,6 +576,7 @@ public class FloorPlanGenerator : MonoBehaviour
         roofObj.transform.parent        = this.transform;
         roofObj.transform.localPosition = new Vector3(cx, wallHeight + 0.01f, cz);
         roofObj.transform.localScale    = new Vector3(w, 0.02f, d);
+        roofObj.tag = "roof";
         roofObj.GetComponent<MeshRenderer>().material = roomMat;
     }
 

@@ -299,38 +299,17 @@
   ],
   "rooms": [
     {
-      "maxX": 346,
-      "maxY": 390,
-      "minX": 203,
-      "minY": 134,
-      "room_type": "kitchen"
-    },
-    {
-      "maxX": 433,
-      "maxY": 134,
-      "minX": 407,
-      "minY": 79,
-      "room_type": "living_room"
-    },
-    {
-      "maxX": 597,
-      "maxY": 285,
-      "minX": 433,
-      "minY": 134,
-      "room_type": "bedroom"
-    },
-    {
-      "maxX": 597,
-      "maxY": 390,
-      "minX": 503,
-      "minY": 285,
-      "room_type": "bath"
-    },
-    {
-      "maxX": 597,
+      "maxX": 432,
       "maxY": 472,
       "minX": 203,
       "minY": 79,
+      "room_type": "room"
+    },
+    {
+      "maxX": 596,
+      "maxY": 472,
+      "minX": 432,
+      "minY": 135,
       "room_type": "room"
     }
   ]

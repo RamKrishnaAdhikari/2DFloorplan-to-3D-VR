@@ -5,15 +5,22 @@ public class MaterialManager : MonoBehaviour
     private enum Type{
         Wall,
         Window,
-        Door
+        Door,
+        Floor,
+        Roof
     }
     
     [SerializeField] private Material wallMaterial = null;
     [SerializeField] private Material windowMaterial = null;
     [SerializeField] private Material doorMaterial = null;
+    [SerializeField] private Material floorMaterial = null;
+    [SerializeField] private Material roofMaterial = null;
+    
     private GameObject[] walls;
     private GameObject[] windows;
     private GameObject[] doors;
+    private GameObject[] floors;
+    private GameObject[] roofs;
 
     void OnEnable(){
         FloorPlanGenerator.OnStartFinished += onFloorPlanGenerated;
@@ -34,6 +41,12 @@ public class MaterialManager : MonoBehaviour
             case Type.Door:
                 obj.GetComponent<Renderer>().material = doorMaterial;
                 break;
+            case Type.Floor:
+                obj.GetComponent<Renderer>().material = floorMaterial;
+                break;
+            case Type.Roof:
+                obj.GetComponent<Renderer>().material = roofMaterial;
+                break;
             default:
                 break;
         }
@@ -43,6 +56,8 @@ public class MaterialManager : MonoBehaviour
         walls = GameObject.FindGameObjectsWithTag("wall");
         windows = GameObject.FindGameObjectsWithTag("window");
         doors = GameObject.FindGameObjectsWithTag("door");
+        floors = GameObject.FindGameObjectsWithTag("floor");
+        roofs = GameObject.FindGameObjectsWithTag("roof");
     }
 
     void onFloorPlanGenerated(){
@@ -55,6 +70,12 @@ public class MaterialManager : MonoBehaviour
         }
         foreach(GameObject door in doors){
             setMaterial(door, Type.Door);
+        }
+        foreach(GameObject floor in floors){
+            setMaterial(floor, Type.Floor);
+        }
+        foreach(GameObject roof in roofs){
+            setMaterial(roof, Type.Roof);
         }
     }
 }

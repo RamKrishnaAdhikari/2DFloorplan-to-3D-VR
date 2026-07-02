@@ -86,6 +86,7 @@ public class MinimapSystem : MonoBehaviour
     private Dictionary<Renderer, bool> originalReceiveShadows = new Dictionary<Renderer, bool>();
     private Dictionary<Transform, Vector3> originalPositions = new Dictionary<Transform, Vector3>();
     private int minimapDoorEntryLayer = -1;
+    private List<Renderer> disabledRoofRenderers = new List<Renderer>();
 
     // Custom HUD Colors
     private Color hudBgColor = new Color(0.094f, 0.094f, 0.102f, 0.85f); // #18181A (Zinc-900)
@@ -439,8 +440,19 @@ public class MinimapSystem : MonoBehaviour
         originalPositions.Clear();
         Renderer[] allRenderers = FindObjectsByType<Renderer>(FindObjectsSortMode.None);
         
+        disabledRoofRenderers.Clear();
         foreach (Renderer renderer in allRenderers)
         {
+            if (renderer.name.EndsWith("_roof"))
+            {
+                if (renderer.enabled)
+                {
+                    renderer.enabled = false;
+                    disabledRoofRenderers.Add(renderer);
+                }
+                continue;
+            }
+
             if (renderer.CompareTag("wall"))
             {
                 originalMaterials[renderer] = renderer.material;
@@ -548,6 +560,16 @@ public class MinimapSystem : MonoBehaviour
             }
         }
         originalPositions.Clear();
+
+        // Restore roof renderers
+        foreach (Renderer renderer in disabledRoofRenderers)
+        {
+            if (renderer != null)
+            {
+                renderer.enabled = true;
+            }
+        }
+        disabledRoofRenderers.Clear();
     }
 
     private void EnsureMinimapDoorEntryLayer()

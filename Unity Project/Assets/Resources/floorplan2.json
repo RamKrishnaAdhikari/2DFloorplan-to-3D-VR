@@ -363,34 +363,6 @@
   ],
   "rooms": [
     {
-      "maxX": 555,
-      "maxY": 423,
-      "minX": 426,
-      "minY": 238,
-      "room_type": "kitchen"
-    },
-    {
-      "maxX": 426,
-      "maxY": 423,
-      "minX": 187,
-      "minY": 238,
-      "room_type": "living_room"
-    },
-    {
-      "maxX": 626,
-      "maxY": 238,
-      "minX": 187,
-      "minY": 97,
-      "room_type": "bedroom"
-    },
-    {
-      "maxX": 626,
-      "maxY": 318,
-      "minX": 555,
-      "minY": 238,
-      "room_type": "storage"
-    },
-    {
       "maxX": 626,
       "maxY": 423,
       "minX": 187,
