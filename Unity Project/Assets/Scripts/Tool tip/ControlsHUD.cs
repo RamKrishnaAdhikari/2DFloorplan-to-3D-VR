@@ -67,9 +67,12 @@ public class ControlsHUD : MonoBehaviour
     private const float LabelFontSize  = 11f;
     private const float KeyFontSize    = 10f;
 
+    private const string VRSceneName = "MainVRScene";
+
     private TMP_FontAsset defaultFont;
     private GameObject hudContainer;
     private CanvasGroup hudCanvasGroup;
+    private bool isVRScene;
 
     private void Awake()
     {
@@ -100,18 +103,36 @@ public class ControlsHUD : MonoBehaviour
         string sceneName = SceneManager.GetActiveScene().name;
         if (sceneName == "FilePickerScene") return;
 
-        Canvas canvas = FindFirstObjectByType<Canvas>();
-        if (canvas == null)
+        isVRScene = sceneName == VRSceneName;
+
+        Canvas canvas = null;
+        if (isVRScene)
         {
-            GameObject canvasGo = new GameObject("HUDCanvas");
+            GameObject canvasGo = new GameObject("HUDCanvas_VR");
             canvas = canvasGo.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.renderMode = RenderMode.WorldSpace;
             canvasGo.AddComponent<CanvasScaler>();
             canvasGo.AddComponent<GraphicRaycaster>();
-            hudContainer = canvasGo;
+            var rect = canvasGo.GetComponent<RectTransform>();
+            rect.sizeDelta = new Vector2(400f, 120f);
+        }
+        else
+        {
+            canvas = FindFirstObjectByType<Canvas>();
+            if (canvas == null)
+            {
+                GameObject canvasGo = new GameObject("HUDCanvas");
+                canvas = canvasGo.AddComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvasGo.AddComponent<CanvasScaler>();
+                canvasGo.AddComponent<GraphicRaycaster>();
+            }
         }
 
         CreateHUD(canvas.transform);
+
+        if (isVRScene)
+            PositionVRHUD();
     }
 
     private void CreateHUD(Transform parentCanvas)
@@ -170,17 +191,49 @@ public class ControlsHUD : MonoBehaviour
         layoutGroup.childForceExpandWidth  = false;
         layoutGroup.childForceExpandHeight = false;
 
-        CreateSection(layoutGo.transform, "main", "WALK",     new[] { KeyCode.W, KeyCode.A, KeyCode.S, KeyCode.D }, new[] { "W","A","S","D" });
-        CreateSection(layoutGo.transform, "main", "INTERACT", new[] { KeyCode.E },      new[] { "E" });
-        CreateSection(layoutGo.transform, "main", "LOOK",     new[] { KeyCode.None },   new[] { "Mouse" }, true);
-        CreateSection(layoutGo.transform, "main", "MENU",     new[] { KeyCode.Escape }, new[] { "ESC" });
-        CreateSection(layoutGo.transform, "main", "MINIMAP",  new[] { KeyCode.M },      new[] { "M" });
+        if (isVRScene)
+        {
+            CreateSection(layoutGo.transform, "main", "TELEPORT", new[] { KeyCode.None, KeyCode.None }, new[] { "Left", "Thumb" }, true);
+            CreateSection(layoutGo.transform, "main", "GRAB",     new[] { KeyCode.None }, new[] { "Grip" }, true);
+            CreateSection(layoutGo.transform, "main", "MENU",     new[] { KeyCode.Escape }, new[] { "ESC" });
+            CreateSection(layoutGo.transform, "main", "SETTINGS", new[] { KeyCode.None }, new[] { "Right", "Menu" }, true);
+        }
+        else
+        {
+            CreateSection(layoutGo.transform, "main", "WALK",     new[] { KeyCode.W, KeyCode.A, KeyCode.S, KeyCode.D }, new[] { "W","A","S","D" });
+            CreateSection(layoutGo.transform, "main", "INTERACT", new[] { KeyCode.E },      new[] { "E" });
+            CreateSection(layoutGo.transform, "main", "LOOK",     new[] { KeyCode.None },   new[] { "Mouse" }, true);
+            CreateSection(layoutGo.transform, "main", "MENU",     new[] { KeyCode.Escape }, new[] { "ESC" });
+            CreateSection(layoutGo.transform, "main", "MINIMAP",  new[] { KeyCode.M },      new[] { "M" });
 
-        CreateSection(layoutGo.transform, "minimap", "ZOOM", new[] { KeyCode.None, KeyCode.None }, new[] { "Scroll", "+/-" });
-        CreateSection(layoutGo.transform, "minimap", "PAN",  new[] { KeyCode.None }, new[] { "Mouse" }, true);
-        CreateSection(layoutGo.transform, "minimap", "CLOSE", new[] { KeyCode.M }, new[] { "M" });
+            CreateSection(layoutGo.transform, "minimap", "ZOOM", new[] { KeyCode.None, KeyCode.None }, new[] { "Scroll", "+/-" });
+            CreateSection(layoutGo.transform, "minimap", "PAN",  new[] { KeyCode.None }, new[] { "Mouse" }, true);
+            CreateSection(layoutGo.transform, "minimap", "CLOSE", new[] { KeyCode.M }, new[] { "M" });
+        }
 
         hudCanvasGroup = hudContainer.GetComponent<CanvasGroup>() ?? hudContainer.AddComponent<CanvasGroup>();
+    }
+
+    private void PositionVRHUD()
+    {
+        if (hudContainer == null)
+            return;
+
+        Transform anchor = GameObject.Find("Left Controller")?.transform ?? GameObject.Find("Right Controller")?.transform;
+        if (anchor != null)
+        {
+            hudContainer.transform.SetParent(anchor, false);
+            hudContainer.transform.localPosition = new Vector3(0.05f, 0.03f, 0.08f);
+            hudContainer.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            hudContainer.transform.localScale = Vector3.one * 0.0015f;
+        }
+        else if (Camera.main != null)
+        {
+            hudContainer.transform.SetParent(Camera.main.transform, false);
+            hudContainer.transform.localPosition = new Vector3(0.2f, -0.15f, 0.6f);
+            hudContainer.transform.localRotation = Quaternion.identity;
+            hudContainer.transform.localScale = Vector3.one * 0.003f;
+        }
     }
 
     private TooltipSection CreateSection(Transform parent, string contextTag, string labelText, KeyCode[] codes, string[] keyLabels, bool isMouse = false)
