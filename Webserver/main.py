@@ -35,8 +35,12 @@ def process_image():
         filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
         file.save(filepath)
         
+        # Check if unique_rooms is requested (from form body or query params), defaulting to false
+        unique_rooms_str = request.form.get('unique_rooms', request.args.get('unique_rooms', 'false'))
+        unique_rooms = unique_rooms_str.lower() in ['true', '1', 'yes']
+
         try:
-            data = run_processing(filepath)
+            data = run_processing(filepath, unique_rooms=unique_rooms)
 
             delete_files(filepath)  # Clean up the uploaded file after processing
             return jsonify(data), 201
