@@ -300,13 +300,102 @@ def get_rectangle_polygons(junction_points, size):
 
     return polygons
 
-def merge_rectangles(rectangles, room_types):
-    # Room polygons to shapely Polygon type
-    shapely_polygons = [Polygon(p) for p in rectangles]
+def has_wall_between(r1, r2, wall_segments, eps=1.0):
+    x1_min, y1_min, x1_max, y1_max = r1
+    x2_min, y2_min, x2_max, y2_max = r2
+    
+    # Check horizontal adjacency
+    if abs(y1_min - y2_min) < eps and abs(y1_max - y2_max) < eps:
+        if abs(x1_max - x2_min) < eps:
+            x_boundary = x1_max
+            for sx1, sy1, sx2, sy2 in wall_segments:
+                if abs(sx1 - sx2) < eps and abs(sx1 - x_boundary) < eps:
+                    s_ymin, s_ymax = min(sy1, sy2), max(sy1, sy2)
+                    overlap_len = min(y1_max, s_ymax) - max(y1_min, s_ymin)
+                    if overlap_len > eps:
+                        return True
+        elif abs(x2_max - x1_min) < eps:
+            x_boundary = x1_min
+            for sx1, sy1, sx2, sy2 in wall_segments:
+                if abs(sx1 - sx2) < eps and abs(sx1 - x_boundary) < eps:
+                    s_ymin, s_ymax = min(sy1, sy2), max(sy1, sy2)
+                    overlap_len = min(y1_max, s_ymax) - max(y1_min, s_ymin)
+                    if overlap_len > eps:
+                        return True
+                        
+    # Check vertical adjacency
+    elif abs(x1_min - x2_min) < eps and abs(x1_max - x2_max) < eps:
+        if abs(y1_max - y2_min) < eps:
+            y_boundary = y1_max
+            for sx1, sy1, sx2, sy2 in wall_segments:
+                if abs(sy1 - sy2) < eps and abs(sy1 - y_boundary) < eps:
+                    s_xmin, s_xmax = min(sx1, sx2), max(sx1, sx2)
+                    overlap_len = min(x1_max, s_xmax) - max(x1_min, s_xmin)
+                    if overlap_len > eps:
+                        return True
+        elif abs(y2_max - y1_min) < eps:
+            y_boundary = y1_min
+            for sx1, sy1, sx2, sy2 in wall_segments:
+                if abs(sy1 - sy2) < eps and abs(sy1 - y_boundary) < eps:
+                    s_xmin, s_xmax = min(sx1, sx2), max(sx1, sx2)
+                    overlap_len = min(x1_max, s_xmax) - max(x1_min, s_xmin)
+                    if overlap_len > eps:
+                        return True
+                        
+    return False
 
+def merge_rectangles_of_class(rects, wall_segments, eps=1e-2):
+    changed = True
+    while changed:
+        changed = False
+        n = len(rects)
+        merged = [False] * n
+        new_rects = []
+        for i in range(n):
+            if merged[i]:
+                continue
+            r1 = rects[i]
+            x1_min, y1_min, x1_max, y1_max = r1
+            for j in range(i + 1, n):
+                if merged[j]:
+                    continue
+                r2 = rects[j]
+                x2_min, y2_min, x2_max, y2_max = r2
+                
+                # Check if there is a wall running along the shared boundary
+                if has_wall_between(r1, r2, wall_segments):
+                    continue
+                
+                # Check horizontal merge: same Y range, adjacent X
+                if abs(y1_min - y2_min) < eps and abs(y1_max - y2_max) < eps:
+                    if abs(x1_max - x2_min) < eps:
+                        r1 = (x1_min, y1_min, x2_max, y1_max)
+                        merged[j] = True
+                        changed = True
+                        x1_min, y1_min, x1_max, y1_max = r1
+                    elif abs(x2_max - x1_min) < eps:
+                        r1 = (x2_min, y1_min, x1_max, y1_max)
+                        merged[j] = True
+                        changed = True
+                        x1_min, y1_min, x1_max, y1_max = r1
+                # Check vertical merge: same X range, adjacent Y
+                elif abs(x1_min - x2_min) < eps and abs(x1_max - x2_max) < eps:
+                    if abs(y1_max - y2_min) < eps:
+                        r1 = (x1_min, y1_min, x1_max, y2_max)
+                        merged[j] = True
+                        changed = True
+                        x1_min, y1_min, x1_max, y1_max = r1
+                    elif abs(y2_max - y1_min) < eps:
+                        r1 = (x1_min, y2_min, x1_max, y1_max)
+                        merged[j] = True
+                        changed = True
+                        x1_min, y1_min, x1_max, y1_max = r1
+            new_rects.append(r1)
+        rects = new_rects
+    return rects
+
+def merge_rectangles(rectangles, room_types, wall_segments=[]):
     # We initialize array for each classes polygons.
-    # polygon_indexes contain n arrays that contain the indexes
-    # of the polygons that are of the same class.
     # The class number is the index inner array.
     num_classes = 0
     for r in room_types:
@@ -321,33 +410,34 @@ def merge_rectangles(rectangles, room_types):
     room_polygons = []
     new_room_types = []
     for pol_class, pol_i in enumerate(polygon_indexes):
-        if pol_class != 0:  # index 0 is the background and we can ignore it.
+        # Skip background (0), outdoor (1), walls (2), and railings (8)
+        if pol_class not in [0, 1, 2, 8]:
             pol_type = {'type': 'room', 'class': pol_class}
-            same_cls_pols = []
-            for indx in pol_i:
-                same_cls_pols.append(shapely_polygons[indx])
-
-            polygon_union = unary_union(same_cls_pols)
-
-            # If there are multiple polygons we split them.
-            if isinstance(polygon_union, Iterable):
-                for pol in polygon_union:
-#                     x, y = pol.boundary.coords.xy
-#                     numpy_pol = np.array([np.array(x), np.array(y)]).T
-#                     room_polygons.append(numpy_pol)
-                    room_polygons.append(pol)
-                    new_room_types.append(pol_type)
-                    
-            else:
-#                 x, y = polygon_union.boundary.coords.xy
-#                 numpy_pol = np.array([np.array(x), np.array(y)]).T
-#                 room_polygons.append(numpy_pol)
-                room_polygons.append(polygon_union)
+            class_rects = []
+            for idx in pol_i:
+                pol = rectangles[idx]
+                x_coords = pol[:, 0]
+                y_coords = pol[:, 1]
+                class_rects.append((min(x_coords), min(y_coords), max(x_coords), max(y_coords)))
+            
+            merged_rects = merge_rectangles_of_class(class_rects, wall_segments)
+            
+            for r in merged_rects:
+                x1, y1, x2, y2 = r
+                width = x2 - x1
+                height = y2 - y1
+                
+                # Filter out tiny noise polygons/slivers (less than ~0.4m or 0.24m^2)
+                if width < 20 or height < 20 or (width * height) < 600:
+                    continue
+                
+                poly = Polygon([(x1, y1), (x2, y1), (x2, y2), (x1, y2)])
+                room_polygons.append(poly)
                 new_room_types.append(pol_type)
 
     return room_polygons, new_room_types
 
-def get_polygons(predictions, threshold, all_opening_types):
+def get_polygons(predictions, threshold, all_opening_types, unique_rooms=False):
     heatmaps, room_seg, icon_seg = predictions
     height = icon_seg.shape[1]
     width = icon_seg.shape[2]
@@ -380,16 +470,21 @@ def get_polygons(predictions, threshold, all_opening_types):
         if i in [2, 8]: # we ignore walls (2) and railings (8)
             room_seg[i] = np.zeros((h, w))
   
-    room_seg_2D = np.argmax(room_seg, axis=0)
     room_types = []
     grid_polygons_new = []
     for i, pol in enumerate(grid_polygons):
-        room_class = get_polygon_class(pol, room_seg_2D)
+        room_class = get_polygon_class(pol, room_seg)
         if room_class is not None:
             grid_polygons_new.append(pol)
             room_types.append({'type': 'room', 'class': room_class})
 
-    room_polygons, room_types = merge_rectangles(grid_polygons_new, room_types)
+    wall_segments = []
+    for line in wall_lines:
+        p1 = wall_points[line[0]]
+        p2 = wall_points[line[1]]
+        wall_segments.append((p1[0], p1[1], p2[0], p2[1]))
+
+    room_polygons, room_types = merge_rectangles(grid_polygons_new, room_types, wall_segments)
 
     polygons = np.concatenate([walls, icons, openings])
     types = wall_types + icon_types + opening_types
@@ -701,20 +796,30 @@ def extract_opening_polygon(wall_polygons, door_points, door_lines, size):
 
     return opening_polygons
 
-def get_polygon_class(polygon, segmentation, remove_layers=[]):
-    seg_copy = np.copy(segmentation)
-    size = seg_copy.shape
-
+def get_polygon_class(polygon, room_seg, remove_layers=[]):
+    size = room_seg.shape[1:]  # (height, width)
     jj, ii = draw.polygon(polygon[:, 1], polygon[:, 0], shape=size)
-    area = seg_copy[jj, ii]
-    values, counts = np.unique(area, return_counts=True)
-    if len(counts) != 0:
-        ind = np.argmax(counts)
-        winner_class = values[ind]
-
-        return winner_class
-    else:
+    if len(jj) == 0:
         return None
+    
+    # Calculate average probability for each of the 12 classes over the polygon area
+    class_probs = room_seg[:, jj, ii].mean(axis=1)
+    
+    # Room classes vs non-room classes
+    room_indices = [3, 4, 5, 6, 7, 9, 10, 11]
+    non_room_indices = [0, 1, 2, 8]
+    
+    sum_room = sum(class_probs[idx] for idx in room_indices)
+    sum_non_room = sum(class_probs[idx] for idx in non_room_indices)
+    
+    if sum_room > sum_non_room:
+        # It's a room! Find the class with the highest average probability among room classes
+        best_room_class = max(room_indices, key=lambda idx: class_probs[idx])
+        return best_room_class
+    else:
+        # It's background, outdoor, wall, or railing
+        best_non_room_class = max(non_room_indices, key=lambda idx: class_probs[idx])
+        return best_non_room_class
 
 def get_intersect(p11, p12, p21, p22):
     # If door point is the same as wall point

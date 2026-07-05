@@ -30,7 +30,7 @@ def load_model():
     
     return model, split
 
-def predict_and_extract(image_path, model, split, max_size=800):
+def predict_and_extract(image_path, model, split, max_size=800, unique_rooms=False):
     image = Image.open(image_path)
 
     preprocessor = imagePreprocess(image)
@@ -49,7 +49,7 @@ def predict_and_extract(image_path, model, split, max_size=800):
     threshold = 0.5
     all_opening_types = [1, 2] # 1 = Windows, 2 = Doors
     
-    polygons, types, room_polygons, room_types = get_polygons(predictions, threshold, all_opening_types)
+    polygons, types, room_polygons, room_types = get_polygons(predictions, threshold, all_opening_types, unique_rooms=unique_rooms)
     
     # Filter out any polygons containing NaN values
     valid_indices = [i for i, poly in enumerate(polygons) if not np.isnan(poly).any()]
@@ -160,7 +160,7 @@ def build_json_dict(polygons, types, room_polygons, room_types, filename):
 
     return {"items": items, "rooms": rooms}
 
-def run_processing(image_path, max_size=800):
+def run_processing(image_path, max_size=800, unique_rooms=False):
     image = Image.open(image_path)
 
     # Preprocessing
@@ -178,7 +178,7 @@ def run_processing(image_path, max_size=800):
     threshold = 0.5
     all_opening_types = [1, 2] # 1 = Windows, 2 = Doors
 
-    polygons, types, room_polygons, room_types = get_polygons(predictions, threshold, all_opening_types)
+    polygons, types, room_polygons, room_types = get_polygons(predictions, threshold, all_opening_types, unique_rooms=unique_rooms)
     
     # Filter out any polygons containing NaN values
     valid_indices = [i for i, poly in enumerate(polygons) if not np.isnan(poly).any()]
