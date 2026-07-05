@@ -1,0 +1,35 @@
+# Data Flow
+
+This document shows, in simple steps, how data moves through the system — from uploading a
+floorplan image to exploring it in 3D or VR.
+
+## Step-by-Step Overview
+
+```mermaid
+flowchart TD
+    A["User uploads a floorplan image"] --> B["Frontend sends the image to the Webserver"]
+    B --> C["Webserver analyzes the image<br/>(detects rooms, walls, doors, windows)"]
+    C --> D["Webserver returns the result as JSON data"]
+    D --> E["Frontend shows a summary and lets the user save the JSON"]
+    E --> F["User loads the JSON file into the Unity Project"]
+    F --> G["Unity Project generates the 3D building"]
+    G --> H["User explores the building on screen or in VR"]
+```
+
+## What Happens at Each Step
+
+1. **Upload:** The user selects a floorplan image on the web page.
+2. **Analysis:** The Webserver processes the image and identifies the rooms, walls, doors and
+   windows.
+3. **Result:** The Webserver returns this information in a simple, structured format (JSON).
+4. **Review:** The Frontend shows a short summary of the results and allows the file to be saved.
+5. **Import:** The saved file is loaded into the Unity Project.
+6. **Generation:** The Unity Project automatically builds the 3D version of the floorplan.
+7. **Exploration:** The user can walk through the generated building, either normally or in VR.
+
+## Why This Flow Makes Sense
+
+Splitting the process into these clear steps keeps each part of the system simple and focused:
+the Webserver only deals with analyzing images, the Frontend only deals with showing results, and
+the Unity Project only deals with building and displaying the 3D experience. This makes the
+overall system easier to understand, present, and maintain.
