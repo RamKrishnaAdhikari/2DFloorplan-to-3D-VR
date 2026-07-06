@@ -33,7 +33,7 @@ is needed.
 ```bash
 cd Webserver
 pip install -r requirements.txt
-python main.py
+flask --app main run --debug --port 5000
 ```
 
 For a production-style run, the project uses `gunicorn` instead of the built-in Flask server:

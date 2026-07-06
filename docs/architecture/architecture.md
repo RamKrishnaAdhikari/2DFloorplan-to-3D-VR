@@ -83,3 +83,13 @@ Guides for running, using, and evaluating the project:
 - [../guides/test-report.md](../guides/test-report.md) — what has been tested and how
 - [../guides/limitations.md](../guides/limitations.md) — known limitations and future work
 - [../guides/api-reference.md](../guides/api-reference.md) — backend API reference
+
+Documentation for developers working on the project:
+
+- [../development/onboarding.md](../development/onboarding.md) — start here as a new developer
+- [../development/setup.md](../development/setup.md) — required software and environment setup
+- [../development/build.md](../development/build.md) — running and building each component
+- [../development/git-workflow.md](../development/git-workflow.md) — branch strategy and issue
+  board workflow
+- [../development/coding-guidelines.md](../development/coding-guidelines.md) — conventions, best
+  practices, and common mistakes
