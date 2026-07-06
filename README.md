@@ -1,93 +1,196 @@
-# Projekt Systementwicklung Grundriss
+# Floorplan3D — Floor Plan to VR
 
+Turn a 2D floorplan image into an explorable 3D space, on desktop or in VR.
 
+![Unity](https://img.shields.io/badge/Unity-6000.3.14f1-000000?logo=unity&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-REST%20API-000000?logo=flask&logoColor=white)
+![Status](https://img.shields.io/badge/status-active%20development-brightgreen)
 
-## Getting started
+---
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Project Preview
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+*Screenshots and a demo recording are not yet included in this repository.*
 
-## Add your files
+---
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## Project Status
+
+🟢 **Functional prototype — active development.**
+Developed as a university software engineering project (Systementwicklung) at Hochschule
+Darmstadt (h-da). The core pipeline (image → analysis → JSON → 3D/VR) is working end to end.
+
+---
+
+## Overview
+
+Reading and mentally visualizing a 2D floorplan takes effort, and traditional floorplans give no
+sense of scale or spatial layout. Floorplan3D addresses this by automatically converting a
+floorplan image into a 3D space that can be walked through — turning a static drawing into an
+experience.
+
+A user uploads a floorplan image, an AI model detects its structure (rooms, walls, doors,
+windows), and a Unity application uses that data to generate a 3D building the user can explore
+on a screen or with a VR headset.
+
+---
+
+## Features
+
+- Upload a floorplan image through a web interface
+- AI-based detection of rooms, walls, doors, and windows
+- Structured JSON export of the detected floorplan
+- Automatic procedural generation of a 3D building from that data
+- Desktop first-person exploration
+- Native VR exploration
+- Interactive doors, minimap, and adjustable player settings
+- Built-in example floorplans for quick testing
+
+---
+
+## Technology Stack
+
+| Backend | Frontend | Unity | Development Tools |
+|---|---|---|---|
+| Python | HTML5 | Unity 6 (`6000.3.14f1`) | Git |
+| Flask | CSS3 | Universal Render Pipeline (URP) | Git LFS |
+| PyTorch | Vanilla JavaScript | XR Interaction Toolkit | Docker |
+| CubiCasa5k (floorplan model) | | OpenXR | Unity Hub |
+| Gunicorn + Docker | | TextMeshPro, StandaloneFileBrowser | |
+
+---
+
+## System Architecture
+
+```mermaid
+graph LR
+    User(["User"]) --> FE["Frontend"]
+    FE -->|"upload image"| BE["Backend<br/>(AI Processing)"]
+    BE -->|"JSON"| FE
+    FE -.->|"JSON file"| UN["Unity App<br/>(3D / VR)"]
+    UN --> User
+```
+
+The three parts communicate through one shared contract: a JSON document produced by the
+Backend and consumed by the Unity application. There is no database, and no user authentication
+— every request is handled independently.
+
+Full write-up: [docs/architecture/architecture.md](docs/architecture/architecture.md)
+
+---
+
+## Repository Structure
 
 ```
-cd existing_repo
-git remote add origin https://code.fbi.h-da.de/maximilian.kusterer/projekt-systementwicklung-grundriss.git
-git branch -M main
-git push -uf origin main
+├── Webserver/          # Backend API + static frontend files
+├── Unity Project/       # Unity VR/desktop application
+└── docs/
+    ├── adr/             # Architecture Decision Records
+    ├── architecture/    # System architecture documentation
+    ├── components/      # Per-component documentation (Unity, Frontend, Backend)
+    ├── guides/          # User guide, setup guide, API reference, limitations
+    └── development/      # Developer setup, build, git workflow, coding guidelines
 ```
 
-## Integrate with your tools
+> On this branch, `Webserver/` contains only a sample response file. The full Backend and
+> Frontend source live on their own branches — see [Branch Overview](#branch-overview) below.
 
-* [Set up project integrations](https://code.fbi.h-da.de/maximilian.kusterer/projekt-systementwicklung-grundriss/-/settings/integrations)
+---
 
-## Collaborate with your team
+## Branch Overview
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+The three parts of the project are developed on separate branches, each with its own toolchain:
 
-## Test and Deploy
+| Branch | Contains |
+|---|---|
+| `main` | Combined project state and documentation |
+| `Webserver` | Backend Flask API and AI processing pipeline |
+| `landing-page` | Frontend web upload page |
+| `Unity-Project` | Unity VR/desktop application |
 
-Use the built-in continuous integration in GitLab.
+Keeping these separate lets each part be developed, tested, and reviewed independently, since a
+Python/AI service, a static web page, and a Unity project have little in common at the tooling
+level. Changes are periodically merged into `main` to produce one combined snapshot.
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+---
 
-***
+## Quick Start
 
-# Editing this README
+```bash
+git lfs install
+git clone https://code.fbi.h-da.de/maximilian.kusterer/projekt-systementwicklung-grundriss.git
+cd projekt-systementwicklung-grundriss
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+git checkout Webserver
+cd Webserver
+pip install -r requirements.txt
+flask --app main run --debug --port 5000
+```
 
-## Suggestions for a good README
+Open `http://localhost:5000` to upload a floorplan. To explore the result, open the `Unity
+Project` folder (from the `Unity-Project` branch) in Unity `6000.3.14f1`.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Full setup and build instructions: [docs/development/setup.md](docs/development/setup.md)
 
-## Name
-Choose a self-explaining name for your project.
+---
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## Documentation
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+| Topic | Document |
+|---|---|
+| Architecture | [docs/architecture/architecture.md](docs/architecture/architecture.md) |
+| Architecture Decision Records | [docs/adr/README.md](docs/adr/README.md) |
+| Developer Guide | [docs/development/onboarding.md](docs/development/onboarding.md) |
+| User Guide | [docs/guides/user-guide.md](docs/guides/user-guide.md) |
+| API Reference | [docs/guides/api-reference.md](docs/guides/api-reference.md) |
+| Build Guide | [docs/development/build.md](docs/development/build.md) |
+| Git Workflow | [docs/development/git-workflow.md](docs/development/git-workflow.md) |
+| Coding Guidelines | [docs/development/coding-guidelines.md](docs/development/coding-guidelines.md) |
+| Known Limitations & Future Work | [docs/guides/limitations.md](docs/guides/limitations.md) |
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+---
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+## Workflow
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+1. The user uploads a floorplan image through the web page.
+2. The Backend analyzes it and detects rooms, walls, doors, and windows.
+3. The Backend returns the result as JSON.
+4. The JSON is loaded into Unity, which generates and displays the 3D/VR building.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+---
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## Current Limitations
+
+- **Manual hand-off:** the JSON result must be manually downloaded and loaded into Unity — there
+  is no live connection between the web page and the Unity app.
+- **Single-request processing:** the Backend processes one floorplan at a time.
+- **No persistence:** uploaded images and results are not stored.
+- **No authentication:** the Backend endpoint has no access control.
+- **Detection accuracy** depends on the clarity and style of the input image.
+
+Full details and planned improvements: [docs/guides/limitations.md](docs/guides/limitations.md)
+
+---
 
 ## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+This project uses feature branches per issue, tracked on a Git-hosted issue board.
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+- Branch naming, commit style, and merge requests: [docs/development/git-workflow.md](docs/development/git-workflow.md)
+- Coding and folder conventions: [docs/development/coding-guidelines.md](docs/development/coding-guidelines.md)
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+---
+
+## Acknowledgements
+
+- [CubiCasa5k](https://github.com/CubiCasa/CubiCasa5k) — floorplan segmentation model used by the Backend
+- [Unity XR Interaction Toolkit](https://docs.unity3d.com/Packages/com.unity.xr.interaction.toolkit@latest) — VR interaction framework
+- [StandaloneFileBrowser](https://github.com/gkngkc/UnityStandaloneFileBrowser) — native file dialogs used by the Unity file picker
+
+---
 
 ## License
-For open source projects, say how it is licensed.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+This project was developed as an academic project (Systementwicklung Grundriss) at Hochschule
+Darmstadt (h-da). No open-source license has been specified.
