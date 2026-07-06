@@ -20,7 +20,20 @@ graph TB
 **How it works:** The user uploads an image, the backend processes it using an AI model, and
 returns the detected floorplan as structured data (JSON).
 
-**Technology:** Python backend service.
+**Technology:** Python backend service (Flask), exposing one endpoint:
+
+```python
+@app.route('/process', methods=['POST'])
+def process_image():
+    # analyze the uploaded image and return the result
+    ...
+```
+
+**Example response:**
+
+```json
+{ "items": [ { "type": "door", "minX": 360, "minY": 282, "maxX": 416, "maxY": 286 } ] }
+```
 
 ## Frontend (Web UI)
 
@@ -38,6 +51,11 @@ and displays a short summary of what was detected. The result can also be downlo
 **How it works:** The app loads the floorplan data and automatically generates the rooms, walls,
 doors and windows in 3D. The user can then walk through the building either on a normal screen or
 using a VR headset.
+
+```csharp
+FloorplanData data = JsonUtility.FromJson<FloorplanData>(jsonText);
+Generate3D(data);
+```
 
 **Technology:** Unity (game engine) with VR support.
 

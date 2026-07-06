@@ -21,10 +21,20 @@ flowchart TD
 1. **Upload:** The user selects a floorplan image on the web page.
 2. **Analysis:** The Webserver processes the image and identifies the rooms, walls, doors and
    windows.
-3. **Result:** The Webserver returns this information in a simple, structured format (JSON).
+3. **Result:** The Webserver returns this information in a simple, structured format (JSON), for
+   example:
+
+   ```json
+   {
+     "items": [{ "type": "wall", "minX": 196, "minY": 72, "maxX": 435, "maxY": 86 }],
+     "rooms": [{ "room_type": "room", "minX": 203, "minY": 79, "maxX": 432, "maxY": 472 }]
+   }
+   ```
+
 4. **Review:** The Frontend shows a short summary of the results and allows the file to be saved.
 5. **Import:** The saved file is loaded into the Unity Project.
-6. **Generation:** The Unity Project automatically builds the 3D version of the floorplan.
+6. **Generation:** The Unity Project reads this same JSON and automatically builds the 3D version
+   of the floorplan.
 7. **Exploration:** The user can walk through the generated building, either normally or in VR.
 
 ## Why This Flow Makes Sense

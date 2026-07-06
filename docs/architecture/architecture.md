@@ -45,9 +45,41 @@ on independently.
   experience with it. A browser-based 3D viewer was considered but not used, since it could not
   support VR as well as Unity.
 
+### Shared Data Format
+
+The JSON produced by the Webserver and read by the Unity Project has a simple, consistent shape:
+
+```json
+{
+  "items": [
+    { "type": "wall", "subtype": "exterior", "minX": 196, "minY": 72, "maxX": 435, "maxY": 86 }
+  ],
+  "rooms": [
+    { "room_type": "room", "minX": 203, "minY": 79, "maxX": 432, "maxY": 472 }
+  ]
+}
+```
+
+This one shared format is what allows the three components to work together without depending on
+each other's internal code.
+
 ## Documentation Overview
 
 - [system-overview.md](system-overview.md) — what each part of the system does
 - [branch-overview.md](branch-overview.md) — how the project is organized in Git
 - [module-dependencies.md](module-dependencies.md) — how the internal parts relate to each other
 - [data-flow.md](data-flow.md) — how data moves through the system, step by step
+
+Detailed component documentation for each part of the system:
+
+- [../components/unity.md](../components/unity.md) — Unity project components
+- [../components/frontend.md](../components/frontend.md) — Frontend components
+- [../components/backend.md](../components/backend.md) — Backend components
+
+Guides for running, using, and evaluating the project:
+
+- [../guides/user-guide.md](../guides/user-guide.md) — how to use the application
+- [../guides/setup-guide.md](../guides/setup-guide.md) — how to install and run each component
+- [../guides/test-report.md](../guides/test-report.md) — what has been tested and how
+- [../guides/limitations.md](../guides/limitations.md) — known limitations and future work
+- [../guides/api-reference.md](../guides/api-reference.md) — backend API reference
