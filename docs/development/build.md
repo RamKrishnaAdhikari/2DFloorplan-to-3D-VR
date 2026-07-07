@@ -85,3 +85,10 @@ can then be loaded into the Unity Project's File Picker screen to confirm the fu
 | Backend | `flask --app main run --debug` | `gunicorn -c gunicorn.conf.py main:app` (or Docker) |
 | Frontend | Open `http://localhost:5000` | Same — served by the Backend, no separate build |
 | Unity Project | Press Play in the Editor | `File > Build Settings > Build` |
+
+## Related Documentation
+
+- [setup.md](setup.md) — installing the required tools before following this guide
+- [git-workflow.md](git-workflow.md) — which branch to check out for each component
+- [../guides/api-reference.md](../guides/api-reference.md) — verifying the Backend with the
+  `curl` check above

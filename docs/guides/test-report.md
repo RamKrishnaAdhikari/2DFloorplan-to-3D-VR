@@ -65,3 +65,11 @@ Expected result: HTTP `201` and a JSON body similar to:
 Introduce a small automated test suite as future work — for example, basic backend endpoint
 tests (using a framework such as `pytest`) and simple Unity Play Mode tests for the floorplan
 generation logic. This would reduce reliance on manual checks going forward.
+
+## Related Documentation
+
+- [limitations.md](limitations.md) — how the testing gap fits into the project's broader
+  limitations
+- [api-reference.md](api-reference.md) — the contract being verified in the Backend checks above
+- [../development/coding-guidelines.md](../development/coding-guidelines.md) — testing
+  expectations for new contributions

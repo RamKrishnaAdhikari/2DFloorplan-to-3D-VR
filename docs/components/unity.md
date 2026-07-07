@@ -79,21 +79,7 @@ Prefabs are ready-made objects that can be reused in the scene.
   from the floorplan data, so there is less reusable, hand-designed content in the project.
 - **Possible Improvements:** Add more prefab variety for furniture and decorations.
 
-## 5. Scriptable Objects
-
-This project does not currently use Scriptable Objects. Settings and shared data are instead
-handled through simple manager scripts.
-
-- **Purpose:** Not applicable.
-- **Responsibilities:** Not applicable.
-- **Dependencies:** Not applicable.
-- **Execution Flow:** Not applicable.
-- **Limitations:** Shared settings are harder to reuse or edit outside of code compared to
-  Scriptable Objects.
-- **Possible Improvements:** Introduce Scriptable Objects for settings such as materials, colors
-  or room types, to make them easier to adjust without changing code.
-
-## 6. UI
+## 5. UI
 
 - **Purpose:** Let the user select a floorplan file, adjust settings, and understand the
   controls while exploring.
@@ -107,7 +93,7 @@ handled through simple manager scripts.
 - **Possible Improvements:** Add a more polished visual style and more customization options for
   the user.
 
-## 7. Important Scripts
+## 6. Important Scripts
 
 A short summary of the key scripts and what each one is responsible for:
 
@@ -137,7 +123,7 @@ public class FloorplanItem
 }
 ```
 
-## 8. Event Flow
+## 7. Event Flow
 
 ```mermaid
 flowchart TD
@@ -166,3 +152,14 @@ OnStartFinished?.Invoke();
   complete correctly.
 - **Possible Improvements:** Add clearer feedback to the user if a floorplan file cannot be
   loaded or generated correctly.
+
+## Related Documentation
+
+- [../architecture/module-dependencies.md](../architecture/module-dependencies.md) — how these
+  modules relate to the Frontend and Backend
+- [../architecture/data-flow.md](../architecture/data-flow.md) — the full runtime sequence
+- [../guides/user-guide.md](../guides/user-guide.md) — using the application as an end user
+- [../guides/api-reference.md](../guides/api-reference.md) — the JSON contract this component
+  reads
+- [../development/coding-guidelines.md](../development/coding-guidelines.md) — Unity folder and
+  coding conventions

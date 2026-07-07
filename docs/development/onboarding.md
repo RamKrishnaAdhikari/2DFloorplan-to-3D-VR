@@ -35,9 +35,9 @@ needed) build each component.
 Read [git-workflow.md](git-workflow.md) to understand:
 
 - Which branch each part of the project lives on
-- How to pick up an issue from the issue board
-- How to name branches and write commit messages
-- How to open a merge request
+- How branches are used and brought together
+- The commit message style used in the project
+- How to use feature branches and merge requests for larger changes
 
 ## 4. Learn the Conventions
 
@@ -52,12 +52,12 @@ Read [coding-guidelines.md](coding-guidelines.md) before making changes, especia
 
 1. Go to the issue board and find an issue labeled as a good starting point, or ask to be
    assigned one.
-2. Move it to **In Progress** and create a feature branch from the correct component branch (see
-   [git-workflow.md](git-workflow.md) for the branch mapping).
+2. Check out the correct component branch for the issue (see [git-workflow.md](git-workflow.md)
+   for the branch mapping). For anything beyond a small change, create a feature branch from it.
 3. Make your change, following the conventions in [coding-guidelines.md](coding-guidelines.md).
 4. Manually verify your change using the relevant checks in
    [../guides/test-report.md](../guides/test-report.md).
-5. Open a merge request referencing the issue number, and move the issue to **In Review**.
+5. Open a merge request referencing the issue number, and request a review before merging.
 
 ## Quick Reference
 
@@ -71,3 +71,4 @@ Read [coding-guidelines.md](coding-guidelines.md) before making changes, especia
 | Follow naming/style conventions | [coding-guidelines.md](coding-guidelines.md) |
 | Check the API contract | [../guides/api-reference.md](../guides/api-reference.md) |
 | See known limitations before "fixing" something intentional | [../guides/limitations.md](../guides/limitations.md) |
+| Understand why a technical decision was made | [../adr/README.md](../adr/README.md) |

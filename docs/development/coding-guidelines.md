@@ -123,7 +123,7 @@ There is currently no automated test suite for any component (see
 - Keep the JSON schema (`items` / `rooms`) unchanged unless both the Backend and Unity Project
   are updated together — it is the contract between them.
 - Use Git LFS for any new binary asset added to the Unity Project (models, textures, audio).
-- Keep merge requests small and focused on one issue.
+- When opening a merge request, keep it small and focused on one issue.
 - Prefer the existing decoupling patterns (tags, events, module boundaries) over adding direct
   references between unrelated parts of the code.
 
@@ -136,7 +136,15 @@ There is currently no automated test suite for any component (see
 - **Adding a new binary asset to Unity without Git LFS tracking** — bloats the repository history.
 - **Referencing `Core` from `FPV` (or vice versa)** — breaks the module independence the project
   relies on for parallel development.
-- **Committing directly to a component branch** instead of opening a merge request from a
-  feature branch.
 - **Using the Flask development server in a deployed setting** — always use `gunicorn` (or
   Docker) outside of local development.
+- **Skipping a feature branch for a large change** — fine for small, self-contained edits, but
+  larger changes are easier to review and roll back when isolated on their own branch (see
+  [git-workflow.md](git-workflow.md)).
+
+## Related Documentation
+
+- [../architecture/module-dependencies.md](../architecture/module-dependencies.md) — the module
+  boundaries these conventions protect
+- [git-workflow.md](git-workflow.md) — branch naming and commit message conventions
+- [onboarding.md](onboarding.md) — how these guidelines fit into a new developer's first task

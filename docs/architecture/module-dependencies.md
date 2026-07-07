@@ -34,7 +34,12 @@ public static event System.Action OnStartFinished;
 FloorPlanGenerator.OnStartFinished += onFloorPlanGenerated;
 ```
 
-## Webserver
+Two smaller supporting modules are not shown in the diagram to keep it readable: on-screen
+control hints (Tooltips & HUD) and a background image carousel used only on the menu screen.
+Both are cosmetic additions layered on top of the same generated world — see
+[../components/unity.md](../components/unity.md) for the full breakdown.
+
+## Backend
 
 ```mermaid
 graph TD
@@ -45,7 +50,7 @@ graph TD
     API --> Analysis --> Result --> API
 ```
 
-**How it's organized:** The Webserver is split into three simple steps: receiving the image,
+**How it's organized:** The Backend is split into three simple steps: receiving the image,
 analyzing it, and preparing the final result. This keeps the process easy to follow and easy to
 maintain.
 
@@ -68,7 +73,7 @@ graph LR
 ```
 
 **How it's organized:** The web page is kept simple, with one part handling the file upload and
-another part displaying the results returned by the Webserver.
+another part displaying the results returned by the Backend.
 
 ```javascript
 const fd = new FormData();
@@ -79,5 +84,12 @@ const res = await fetch('/process', { method: 'POST', body: fd });
 ## How the Components Connect
 
 The three components do not share code directly. Instead, they are connected through one shared
-data format: the floorplan JSON produced by the Webserver and used by the Unity Project. This
+data format: the floorplan JSON produced by the Backend and used by the Unity Project. This
 keeps each component independent and easy to work on separately.
+
+## Related Documentation
+
+- [system-overview.md](system-overview.md) — what each component does
+- [data-flow.md](data-flow.md) — how data moves through these modules at runtime
+- [../components/unity.md](../components/unity.md), [../components/backend.md](../components/backend.md),
+  [../components/frontend.md](../components/frontend.md) — full per-component documentation

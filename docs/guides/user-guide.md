@@ -77,3 +77,9 @@ a walkable 3D/VR space.
 | Nothing happens after clicking Process | Backend server is not running | Confirm the backend is started (see the Setup Guide) |
 | Start button stays disabled in Unity | No file has been loaded yet | Load a file or click an Example button first |
 | Building looks empty or incomplete | The uploaded floorplan image was unclear or unusual | Try a clearer, simpler floorplan image |
+
+## Related Documentation
+
+- [setup-guide.md](setup-guide.md) — how to get the application running
+- [api-reference.md](api-reference.md) — the data format behind the results shown in Step 1
+- [limitations.md](limitations.md) — known limitations that may explain unexpected results

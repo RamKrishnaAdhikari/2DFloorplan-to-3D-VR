@@ -30,3 +30,11 @@ The project's goal was to prove that the full process — from a floorplan image
 
 These trade-offs were reasonable for the current scope of the project, but would need to be
 addressed before the system could be used as a production, multi-user service.
+
+## Related Documentation
+
+- [../architecture/architecture.md](../architecture/architecture.md) — the design decisions
+  behind these trade-offs (no database, JSON hand-off)
+- [test-report.md](test-report.md) — how the testing gap was assessed
+- [../development/onboarding.md](../development/onboarding.md) — where these limitations fit into
+  a new developer's first tasks

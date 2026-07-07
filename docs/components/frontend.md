@@ -38,16 +38,7 @@ The page is built from a few simple visual parts.
 - **Possible Improvements:** Add a preview of the uploaded image and a visual preview of the
   detected floorplan.
 
-## 3. Routing
-
-- **Purpose:** Not applicable — the frontend is a single page and does not use multiple routes.
-- **Responsibilities:** Not applicable.
-- **Dependencies:** Not applicable.
-- **Execution Flow:** Not applicable.
-- **Limitations:** There is no navigation between different views or sections.
-- **Possible Improvements:** Introduce simple routing if more pages are added in the future.
-
-## 4. State
+## 3. State
 
 The page keeps track of a small amount of information while it is being used.
 
@@ -61,7 +52,7 @@ The page keeps track of a small amount of information while it is being used.
   closed or refreshed.
 - **Possible Improvements:** Save recent results so they are not lost if the page is refreshed.
 
-## 5. API Calls
+## 4. API Calls
 
 - **Purpose:** Send the uploaded image to the backend and receive the analysis result.
 - **Responsibilities:** Sending the image file to the backend, and handling both successful
@@ -84,3 +75,12 @@ fd.append('file', stagedFile);
 const res = await fetch('/process', { method: 'POST', body: fd });
 const data = await res.json();
 ```
+
+## Related Documentation
+
+- [../architecture/module-dependencies.md](../architecture/module-dependencies.md) — how this
+  component relates to the Backend
+- [backend.md](backend.md) — the service this page sends requests to
+- [../guides/api-reference.md](../guides/api-reference.md) — full request/response contract for
+  `/process`
+- [../guides/user-guide.md](../guides/user-guide.md) — using the page as an end user

@@ -1,7 +1,9 @@
 # Developer Setup
 
 This guide covers everything needed to get all three parts of the project — Backend, Frontend,
-and Unity Project — running on a development machine.
+and Unity Project — running on a development machine. If you just want to try the application
+without setting up a development environment, see [../guides/setup-guide.md](../guides/setup-guide.md)
+instead.
 
 ## Required Software
 
@@ -10,8 +12,8 @@ and Unity Project — running on a development machine.
 | Git | any recent version | Cloning the repository, branching |
 | Git LFS | any recent version | Large binary assets used by the Unity project (`.png`, `.fbx`, `.wav`, etc. — see `Unity Project/.gitattributes`) |
 | Unity Hub + Unity Editor | `6000.3.14f1` | Running/building the Unity Project |
-| Python | `3.12` | Running the Backend |
-| Docker (optional) | any recent version | Running the Backend the same way it runs in production |
+| Docker | any recent version | Quickest way to run the Backend — installs dependencies and model weights automatically |
+| Python (optional) | `3.12` | Only needed if running the Backend without Docker, to edit its code directly |
 | A modern web browser | — | Using the Frontend |
 
 **Node.js / npm is not required.** The Frontend has no build step, bundler, or package manager —
@@ -45,15 +47,36 @@ git checkout Unity-Project  # Unity VR/desktop app
 
 ## 2. Backend Setup
 
+The model weights used for floorplan analysis are not stored in the repository, so they need to
+be obtained one way or another. **Docker is the quickest path**, since it downloads them
+automatically — use the local Python setup only if you need to edit and debug the Backend code
+directly.
+
+### Option A — Docker (recommended, quickest)
+
+```bash
+cd Webserver
+docker build -t floorplan-backend .
+docker run -p 5000:5000 floorplan-backend
+```
+
+The image build installs all dependencies and downloads the model weights for you. Once running,
+the Backend is available at `http://localhost:5000` — no further setup needed.
+
+### Option B — Local Python (for editing Backend code)
+
 ```bash
 cd Webserver
 pip install -r requirements.txt
 ```
 
-The model weights used for floorplan analysis are not stored in the repository. When running via
-Docker, they are downloaded automatically during the image build. When running locally without
-Docker, they must be placed at `models/weights.pkl` before starting the server (see
-[build.md](build.md) for how this is done in the Docker image, which can be used as a reference).
+Download the model weights manually, since they are not included in the repository:
+
+```bash
+pip install gdown
+mkdir -p models
+gdown 1gRB7ez1e4H7a9Y09lLqRuna0luZO5VRK --output models/weights.pkl
+```
 
 Start the development server:
 
@@ -64,6 +87,8 @@ flask --app main run --debug --port 5000
 > **Note:** `main.py` does not call `app.run()` directly, so running `python main.py` will not
 > start a server — use the `flask run` command shown above, or `gunicorn` for a production-style
 > run (see [build.md](build.md)).
+
+Both options serve the Backend at `http://localhost:5000`.
 
 ## 3. Frontend Setup
 
@@ -97,10 +122,13 @@ Webserver/static/app.upload.js
 
 | Check | Expected Result |
 |---|---|
-| `flask --app main run --debug` starts without errors | Backend is reachable at `http://localhost:5000` |
+| Backend starts without errors (Docker or `flask run`) | Reachable at `http://localhost:5000` |
 | Uploading a sample floorplan image on the Frontend returns a result | Backend and Frontend are correctly connected |
 | Opening `Unity Project` in the Editor shows no compile errors in the Console | Unity Project is set up correctly |
 | Pressing Play starts on the File Picker scene | Unity build order and scenes are intact |
 
-Next steps: [build.md](build.md) for running/building each component, and
-[onboarding.md](onboarding.md) for a guided first week.
+## Related Documentation
+
+- [build.md](build.md) — running and building each component in more detail
+- [git-workflow.md](git-workflow.md) — branch names and how to check out each component
+- [onboarding.md](onboarding.md) — a guided first week for new developers

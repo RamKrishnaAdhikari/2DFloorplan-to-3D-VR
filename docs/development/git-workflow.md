@@ -1,8 +1,7 @@
 # Git Workflow
 
-This project uses Git for version control and a Git-hosted **issue board** for task tracking.
-This document explains the branch strategy, how branches interact, and how day-to-day work
-(issues, commits, merge requests) should flow.
+This document describes how work is organized in this project's Git history, and the
+conventions to follow when contributing.
 
 ## Branch Overview
 
@@ -15,7 +14,7 @@ This document explains the branch strategy, how branches interact, and how day-t
 
 Each component has its own long-lived branch. This keeps the very different toolchains (Unity
 Editor, Python/Docker, plain web files) from interfering with each other, and lets each part be
-developed and reviewed independently.
+developed independently.
 
 ```mermaid
 graph TD
@@ -25,54 +24,24 @@ graph TD
     main["main<br/>(final/combined state)"]
 ```
 
-## How Branches Interact
+## How Branches Are Used
 
-- New work always happens on a **short-lived feature branch**, created from the relevant
-  component branch — never directly on `Webserver`, `landing-page`, `Unity-Project`, or `main`.
-- Once a feature branch is reviewed and merged back into its component branch, that component
-  branch is periodically merged into `main` to update the combined project state.
+Work happens directly on the relevant component branch (`Webserver`, `landing-page`, or
+`Unity-Project`). Changes are brought together with merge commits when needed, for example:
 
-```bash
-# example: starting a new backend feature
-git checkout Webserver
-git pull
-git checkout -b feature/12-improve-room-detection
+```
+Merge branch 'Webserver' into landing-page
+Merge branch 'Unity-Project' of ... into Unity-Project
 ```
 
-Branch naming convention: `feature/<issue-number>-short-description` (or `fix/<issue-number>-...`
-for bug fixes).
-
-## Working with the Issue Board
-
-1. Every piece of work starts as an **issue** on the board (bug, feature, task).
-2. Move the issue to **In Progress** and assign yourself before starting work.
-3. Create a feature branch named after the issue, as shown above.
-4. Reference the issue number in commits and in the merge request description, for example:
-
-   ```
-   fix: correct door width capping (#12)
-   ```
-
-5. When the merge request is opened, move the issue to **In Review**.
-6. Once merged, move the issue to **Done** and delete the feature branch.
-
-This keeps the board and the git history in sync — anyone can trace a change back to the issue
-that requested it.
+`main` is updated periodically by merging in the current state of the component branches and
+documentation work (e.g. `Merge branch 'Documentation' into 'main'`), producing a combined
+snapshot of the whole project.
 
 ## Commit Message Style
 
-Commit messages follow a simple `<type>: <description>` format, consistent with the project's
-existing history:
-
-| Type | Used for |
-|---|---|
-| `feat:` | A new feature |
-| `fix:` | A bug fix |
-| `chore:` | Maintenance work with no feature/behavior change |
-| `docs:` | Documentation-only changes |
-| `refactor:` | Restructuring code without changing behavior |
-
-Examples from the project's history:
+Commits generally follow a `<type>: <description>` pattern, using types such as `feat:`, `fix:`,
+and `chore:`, for example:
 
 ```
 feat: implemented roof and updated examples for single room
@@ -80,16 +49,37 @@ fix: doors open correctly based on wall orientation
 chore: remove Unity auto-generated recovery scene files
 ```
 
-## Merge Requests
+Use whichever type best describes the change (`feat:` for new functionality, `fix:` for bug
+fixes, `chore:` for maintenance work), and keep the description short and specific.
 
-- Open a merge request from your feature branch **into the component branch it was created
-  from** (not directly into `main`).
-- Keep merge requests focused on one issue at a time.
-- Request a review before merging, even for small changes.
-- Delete the feature branch after merging to keep the branch list clean.
+## Issue References
 
-## Keeping `main` Up to Date
+When a commit addresses a specific tracked issue, referencing its number is helpful for tracing
+the change back to its context, for example:
 
-Periodically (for example, before a milestone or submission), the current state of `Webserver`,
-`landing-page`, and `Unity-Project` is merged into `main` to produce one combined, up-to-date
-snapshot of the whole project.
+```
+feat: implement Example Floorplan buttons (#18)
+```
+
+## Working with Feature Branches (Recommended for New Work)
+
+For larger or multi-step changes, creating a short-lived branch off the relevant component
+branch keeps work isolated until it's ready:
+
+```bash
+git checkout Webserver
+git pull
+git checkout -b feature/12-improve-room-detection
+```
+
+Naming convention: `feature/<issue-number>-short-description` (or `fix/<issue-number>-...` for
+bug fixes). Open a merge request into the component branch it was created from, and request a
+review before merging. This is a good default for anything more than a small, self-contained
+change.
+
+## Related Documentation
+
+- [../architecture/branch-overview.md](../architecture/branch-overview.md) — why the project is
+  split across these branches
+- [coding-guidelines.md](coding-guidelines.md) — coding and folder conventions
+- [onboarding.md](onboarding.md) — how this workflow fits into a new developer's first task

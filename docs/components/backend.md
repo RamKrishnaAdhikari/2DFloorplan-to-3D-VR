@@ -80,3 +80,12 @@ bind = "0.0.0.0:5000"
 workers = 1
 timeout = 120
 ```
+
+## Related Documentation
+
+- [../architecture/module-dependencies.md](../architecture/module-dependencies.md) — how this
+  component relates to the Frontend and Unity Project
+- [frontend.md](frontend.md) — the page that sends requests to this service
+- [../guides/api-reference.md](../guides/api-reference.md) — full request/response contract for
+  `/process`
+- [../development/build.md](../development/build.md) — running this service locally or via Docker

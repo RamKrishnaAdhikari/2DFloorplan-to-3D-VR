@@ -1,7 +1,8 @@
 # Setup & Installation Guide
 
-This guide explains how to get all three parts of the project (Backend, Frontend, Unity Project)
-running locally.
+This guide gets the project running quickly, for a demo or evaluation. If you are joining the
+project as a developer, use [../development/setup.md](../development/setup.md) instead — it
+covers the full environment setup, branch checkout, and verification steps.
 
 ## Prerequisites
 
@@ -12,12 +13,9 @@ running locally.
 | Unity Project | Unity Hub with Editor version `6000.3.14f1` |
 | VR (optional) | An OpenXR-compatible VR headset |
 
-## 1. Backend (`webserver`)
+## 1. Run the Backend (also serves the Frontend)
 
-The backend is a Flask application. It can be run either with Docker (recommended) or directly
-with Python.
-
-### Option A — Docker
+The quickest path is Docker, which downloads the required AI model weights automatically:
 
 ```bash
 cd Webserver
@@ -25,63 +23,21 @@ docker build -t floorplan-backend .
 docker run -p 5000:5000 floorplan-backend
 ```
 
-The Docker build automatically downloads the required AI model weights, so no manual model setup
-is needed.
+Once running, open `http://localhost:5000` in a browser to use the Frontend and upload a
+floorplan image.
 
-### Option B — Local Python
+*(To run the Backend without Docker, see the Python setup steps in
+[../development/setup.md](../development/setup.md).)*
 
-```bash
-cd Webserver
-pip install -r requirements.txt
-flask --app main run --debug --port 5000
-```
+## 2. Open the Unity Project
 
-For a production-style run, the project uses `gunicorn` instead of the built-in Flask server:
+1. Install **Unity Hub** and Editor version **6000.3.14f1** (must match the project's version).
+2. In Unity Hub, choose **Add project** and select the `Unity Project` folder (from the
+   `Unity-Project` branch).
+3. Press **Play** in the Editor — it starts on the File Picker scene.
 
-```bash
-gunicorn -c gunicorn.conf.py main:app
-```
-
-The relevant part of `gunicorn.conf.py`:
-
-```python
-bind = "0.0.0.0:5000"
-workers = 1
-timeout = 120
-```
-
-Once running, the backend is available at `http://localhost:5000`.
-
-## 2. Frontend
-
-The frontend requires no separate installation or build step — it is a set of static files
-(`index.html`, `styles.css`, and two small JavaScript files) served directly by the Flask
-backend.
-
-Once the backend is running, simply open:
-
-```
-http://localhost:5000
-```
-
-in a browser.
-
-## 3. Unity Project
-
-1. Install **Unity Hub** if not already installed.
-2. In Unity Hub, install Editor version **6000.3.14f1** (must match the project's version).
-3. In Unity Hub, choose **Add project** and select the `Unity Project` folder.
-4. Open the project.
-5. If you plan to test VR, make sure the **OpenXR** plugin is enabled under
-   `Project Settings > XR Plug-in Management`.
-6. Press **Play** in the Editor to run the application, starting from the File Picker scene.
-
-To create a standalone build instead of running in the Editor, use
-`File > Build Settings`. The three scenes are already configured in the correct order:
-
-1. `FilePickerScene`
-2. `MainScene`
-3. `MainVRScene`
+For VR testing, standalone builds, and platform-specific details, see
+[../development/build.md](../development/build.md).
 
 ## Project Structure
 
@@ -93,7 +49,7 @@ To create a standalone build instead of running in the Editor, use
 
 ## Quick Check
 
-Once both parts are running, a quick end-to-end check is:
+Once the Backend is running, a quick end-to-end check is:
 
 ```bash
 curl -X POST -F "file=@sample_floorplan.png" http://localhost:5000/process
@@ -101,3 +57,9 @@ curl -X POST -F "file=@sample_floorplan.png" http://localhost:5000/process
 
 A successful response returns HTTP `201` with a JSON body describing the detected floorplan
 (see [api-reference.md](api-reference.md) for details).
+
+## Related Documentation
+
+- [../development/setup.md](../development/setup.md) — full developer environment setup
+- [user-guide.md](user-guide.md) — how to use the application once it's running
+- [api-reference.md](api-reference.md) — the Backend's API contract

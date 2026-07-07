@@ -94,3 +94,12 @@ public class FloorplanData
 
 This shared structure is what allows a JSON file produced by the backend to be loaded directly
 into the Unity application without any conversion step.
+
+## Related Documentation
+
+- [../components/backend.md](../components/backend.md) — how the Backend implements this
+  endpoint
+- [../components/unity.md](../components/unity.md) — how the Unity Project consumes this data
+- [test-report.md](test-report.md) — manual verification of this endpoint
+- [../architecture/data-flow.md](../architecture/data-flow.md) — where this request fits in the
+  overall system flow

@@ -2,22 +2,11 @@
 
 Turn a 2D floorplan image into an explorable 3D space, on desktop or in VR.
 
-![Unity](https://img.shields.io/badge/Unity-6000.3.14f1-000000?logo=unity&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
-![Flask](https://img.shields.io/badge/Flask-REST%20API-000000?logo=flask&logoColor=white)
-![Status](https://img.shields.io/badge/status-active%20development-brightgreen)
-
----
-
-## Project Preview
-
-*Screenshots and a demo recording are not yet included in this repository.*
-
 ---
 
 ## Project Status
 
-🟢 **Functional prototype — active development.**
+**Functional prototype — active development.**
 Developed as a university software engineering project (Systementwicklung) at Hochschule
 Darmstadt (h-da). The core pipeline (image → analysis → JSON → 3D/VR) is working end to end.
 
@@ -68,7 +57,7 @@ graph LR
     User(["User"]) --> FE["Frontend"]
     FE -->|"upload image"| BE["Backend<br/>(AI Processing)"]
     BE -->|"JSON"| FE
-    FE -.->|"JSON file"| UN["Unity App<br/>(3D / VR)"]
+    FE -.->|"JSON file"| UN["Unity Project<br/>(3D / VR)"]
     UN --> User
 ```
 
@@ -193,4 +182,4 @@ This project uses feature branches per issue, tracked on a Git-hosted issue boar
 ## License
 
 This project was developed as an academic project (Systementwicklung Grundriss) at Hochschule
-Darmstadt (h-da). No open-source license has been specified.
+Darmstadt (h-da).
