@@ -106,6 +106,11 @@ level. Changes are periodically merged into `main` to produce one combined snaps
 
 ## Quick Start
 
+**Live demo:** [http://141.100.233.185/](http://141.100.233.185/) — try the floorplan upload and
+analysis directly, no installation required.
+
+If the demo is unavailable, or you want to explore the generated 3D/VR building, run it locally:
+
 ```bash
 git lfs install
 git clone https://code.fbi.h-da.de/maximilian.kusterer/projekt-systementwicklung-grundriss.git
@@ -113,8 +118,8 @@ cd projekt-systementwicklung-grundriss
 
 git checkout Webserver
 cd Webserver
-pip install -r requirements.txt
-flask --app main run --debug --port 5000
+docker build -t floorplan-backend .
+docker run -p 5000:5000 floorplan-backend
 ```
 
 Open `http://localhost:5000` to upload a floorplan. To explore the result, open the `Unity

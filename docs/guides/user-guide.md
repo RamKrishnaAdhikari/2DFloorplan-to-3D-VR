@@ -14,7 +14,8 @@ a walkable 3D/VR space.
 
 ## Step 1 — Analyze a Floorplan (Web)
 
-1. Open the web page in your browser.
+1. Open the web page in your browser — either your own local instance, or the live demo at
+   [http://141.100.233.185/](http://141.100.233.185/).
 2. Drag and drop a floorplan image onto the upload area, or click to browse for a file.
 3. Click **Process floorplan**.
 4. Once finished, the page shows how many walls, doors and windows were detected:

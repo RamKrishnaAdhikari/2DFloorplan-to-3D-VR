@@ -4,6 +4,16 @@ This guide gets the project running quickly, for a demo or evaluation. If you ar
 project as a developer, use [../development/setup.md](../development/setup.md) instead — it
 covers the full environment setup, branch checkout, and verification steps.
 
+## Try the Live Demo
+
+The Backend and Frontend are also hosted at
+[http://141.100.233.185/](http://141.100.233.185/) — open it in a browser to upload a floorplan
+image and see the analysis result, with no installation needed.
+
+This live demo only covers the web upload and analysis step. To explore the generated 3D/VR
+building, the Unity Project still needs to be run locally (see below). If the demo is
+unavailable, follow the local setup below to run the Backend and Frontend yourself.
+
 ## Prerequisites
 
 | Component | Requirement |
