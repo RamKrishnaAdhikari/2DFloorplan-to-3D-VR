@@ -1616,6 +1616,8 @@ MonoBehaviour:
   wallMaterial: {fileID: 2100000, guid: 3983dada906e5c9659a05147d8f5dca0, type: 2}
   windowMaterial: {fileID: 2100000, guid: e2a59445a49f110e4a1a617fb478d630, type: 2}
   doorMaterial: {fileID: 2100000, guid: 93dc736e2297dfe7596ab99eae9167f4, type: 2}
+  floorMaterial: {fileID: 0}
+  roofMaterial: {fileID: 0}
 --- !u!114 &1669958004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1628,7 +1630,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b8ccff177dba79d4db3ac9e0078ec91a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FloorPlanGenerator
-  jsonFile: {fileID: 4900000, guid: 534f0d5b12c650948a4d694747114951, type: 3}
+  jsonFile: {fileID: 0}
   scale: 0.0355
   wallHeight: 4
   windowHeightRatio: 0.3

@@ -43,18 +43,18 @@ public class MinimapSystem : MonoBehaviour
 
     [Header("Minimap Zoom Settings")]
     [SerializeField] [Range(0.5f, 10f)] private float collapsedZoomStep = 1.5f;
-    [SerializeField] [Range(1f, 100f)] private float collapsedZoomMin = 2f;
-    [SerializeField] [Range(1f, 100f)] private float collapsedZoomMax = 20f;
+    [SerializeField] [Range(1f, 100f)] private float collapsedZoomMin = 1f;
+    [SerializeField] [Range(1f, 100f)] private float collapsedZoomMax = 3.7f;
     [SerializeField] [Range(0.5f, 10f)] private float expandedZoomStep = 2f;
     [SerializeField] [Range(1f, 100f)] private float expandedZoomMin = 5f;
     [SerializeField] [Range(1f, 100f)] private float expandedZoomMax = 60f;
 
     [Header("Minimap Size Settings")]
-    [SerializeField] [Range(0.05f, 1f)] private float collapsedSizeRatio = 0.18f;
-    [SerializeField] [Range(0.2f, 1f)] private float expandedSizeRatio = 0.8f;
-    [SerializeField] [Range(40f, 1000f)] private float minimapMinSize = 140f;
-    [SerializeField] [Range(100f, 2000f)] private float minimapMaxSize = 900f;
-    [SerializeField] [Range(0f, 200f)] private float minimapPadding = 40f;
+    [SerializeField] [Range(0.05f, 1f)] private float collapsedSizeRatio = 0.15f;
+    [SerializeField] [Range(0.2f, 1f)] private float expandedSizeRatio = 0.9f;
+    [SerializeField] [Range(40f, 1000f)] private float minimapMinSize = 87f;
+    [SerializeField] [Range(100f, 2000f)] private float minimapMaxSize = 775f;
+    [SerializeField] [Range(0f, 200f)] private float minimapPadding = 33f;
 
     [Header("Minimap Render Settings")]
     [SerializeField] private int renderTextureWidth = 512;
@@ -87,6 +87,7 @@ public class MinimapSystem : MonoBehaviour
     private Dictionary<Transform, Vector3> originalPositions = new Dictionary<Transform, Vector3>();
     private int minimapDoorEntryLayer = -1;
     private List<Renderer> disabledRoofRenderers = new List<Renderer>();
+    private readonly string[] minimapExcludedObjectNames = { "small_roof_lamp", "large_round_lamp", "classic_fluorescent_lamp" };
 
     // Custom HUD Colors
     private Color hudBgColor = new Color(0.094f, 0.094f, 0.102f, 0.85f); // #18181A (Zinc-900)
@@ -443,7 +444,7 @@ public class MinimapSystem : MonoBehaviour
         disabledRoofRenderers.Clear();
         foreach (Renderer renderer in allRenderers)
         {
-            if (renderer.name.EndsWith("_roof"))
+            if (renderer.name.EndsWith("_roof") || ShouldHideRendererForMinimap(renderer))
             {
                 if (renderer.enabled)
                 {
@@ -490,6 +491,38 @@ public class MinimapSystem : MonoBehaviour
                 windowTransform.position += Vector3.up * (wallHeight + 0.1f); // Slightly higher than doors
             }
         }
+    }
+
+    private bool ShouldHideRendererForMinimap(Renderer renderer)
+    {
+        if (renderer == null)
+            return false;
+
+        Transform current = renderer.transform;
+        while (current != null)
+        {
+            if (ContainsExcludedMinimapName(current.name))
+                return true;
+
+            current = current.parent;
+        }
+
+        return false;
+    }
+
+    private bool ContainsExcludedMinimapName(string objectName)
+    {
+        if (string.IsNullOrEmpty(objectName))
+            return false;
+
+        string normalizedName = objectName.ToLowerInvariant();
+        foreach (string excludedName in minimapExcludedObjectNames)
+        {
+            if (normalizedName.Contains(excludedName))
+                return true;
+        }
+
+        return false;
     }
 
     private void ApplyMaterialColor(Material material, Color color)
