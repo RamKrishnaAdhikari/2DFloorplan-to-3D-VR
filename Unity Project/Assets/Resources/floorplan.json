@@ -1,0 +1,365 @@
+{
+  "items": [
+    {
+      "maxX": 442,
+      "maxY": 393,
+      "minX": 405,
+      "minY": 389,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 604,
+      "maxY": 479,
+      "minX": 590,
+      "minY": 287,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 604,
+      "maxY": 479,
+      "minX": 500,
+      "minY": 465,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 209,
+      "maxY": 465,
+      "minX": 197,
+      "minY": 388,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 348,
+      "maxY": 479,
+      "minX": 197,
+      "minY": 465,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 440,
+      "maxY": 86,
+      "minX": 196,
+      "minY": 72,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 210,
+      "maxY": 388,
+      "minX": 196,
+      "minY": 72,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 436,
+      "maxY": 287,
+      "minX": 344,
+      "minY": 283,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 348,
+      "maxY": 392,
+      "minX": 344,
+      "minY": 283,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 506,
+      "maxY": 338,
+      "minX": 405,
+      "minY": 334,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 409,
+      "maxY": 389,
+      "minX": 405,
+      "minY": 334,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 440,
+      "maxY": 127,
+      "minX": 426,
+      "minY": 86,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 603,
+      "maxY": 287,
+      "minX": 591,
+      "minY": 141,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 603,
+      "maxY": 141,
+      "minX": 426,
+      "minY": 127,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 604,
+      "maxY": 287,
+      "minX": 500,
+      "minY": 283,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 506,
+      "maxY": 338,
+      "minX": 500,
+      "minY": 287,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 506,
+      "maxY": 287,
+      "minX": 430,
+      "minY": 283,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 506,
+      "maxY": 465,
+      "minX": 500,
+      "minY": 338,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 348,
+      "maxY": 466,
+      "minX": 344,
+      "minY": 392,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 348,
+      "maxY": 392,
+      "minX": 196,
+      "minY": 388,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 436,
+      "maxY": 283,
+      "minX": 430,
+      "minY": 127,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 506,
+      "maxY": 478,
+      "minX": 344,
+      "minY": 466,
+      "subtype": "exterior",
+      "type": "wall"
+    },
+    {
+      "maxX": 604,
+      "maxY": 409,
+      "minX": 590,
+      "minY": 364,
+      "subtype": "standard",
+      "type": "window"
+    },
+    {
+      "maxX": 312,
+      "maxY": 479,
+      "minX": 279,
+      "minY": 465,
+      "subtype": "standard",
+      "type": "window"
+    },
+    {
+      "maxX": 356,
+      "maxY": 86,
+      "minX": 320,
+      "minY": 72,
+      "subtype": "standard",
+      "type": "window"
+    },
+    {
+      "maxX": 210,
+      "maxY": 241,
+      "minX": 196,
+      "minY": 207,
+      "subtype": "standard",
+      "type": "window"
+    },
+    {
+      "maxX": 210,
+      "maxY": 360,
+      "minX": 196,
+      "minY": 327,
+      "subtype": "standard",
+      "type": "window"
+    },
+    {
+      "maxX": 210,
+      "maxY": 301,
+      "minX": 196,
+      "minY": 264,
+      "subtype": "standard",
+      "type": "window"
+    },
+    {
+      "maxX": 415,
+      "maxY": 287,
+      "minX": 360,
+      "minY": 283,
+      "subtype": "interior_door",
+      "type": "door"
+    },
+    {
+      "maxX": 415,
+      "maxY": 287,
+      "minX": 360,
+      "minY": 283,
+      "subtype": "interior_door",
+      "type": "door"
+    },
+    {
+      "maxX": 493,
+      "maxY": 338,
+      "minX": 463,
+      "minY": 334,
+      "subtype": "interior_door",
+      "type": "door"
+    },
+    {
+      "maxX": 557,
+      "maxY": 141,
+      "minX": 488,
+      "minY": 127,
+      "subtype": "standard",
+      "type": "window"
+    },
+    {
+      "maxX": 506,
+      "maxY": 324,
+      "minX": 500,
+      "minY": 294,
+      "subtype": "interior_door",
+      "type": "door"
+    },
+    {
+      "maxX": 492,
+      "maxY": 287,
+      "minX": 464,
+      "minY": 283,
+      "subtype": "interior_door",
+      "type": "door"
+    },
+    {
+      "maxX": 348,
+      "maxY": 430,
+      "minX": 344,
+      "minY": 400,
+      "subtype": "interior_door",
+      "type": "door"
+    },
+    {
+      "maxX": 472,
+      "maxY": 478,
+      "minX": 440,
+      "minY": 466,
+      "subtype": "standard",
+      "type": "window"
+    },
+    {
+      "maxX": 395,
+      "maxY": 478,
+      "minX": 360,
+      "minY": 466,
+      "subtype": "interior_door",
+      "type": "door"
+    }
+  ],
+  "rooms": [
+    {
+      "minX": 203,
+      "maxX": 430,
+      "minY": 79,
+      "maxY": 283,
+      "room_type": "room"
+    },
+    {
+      "minX": 430,
+      "maxX": 596,
+      "minY": 135,
+      "maxY": 283,
+      "room_type": "room"
+    },
+    {
+      "minX": 203,
+      "maxX": 344,
+      "minY": 283,
+      "maxY": 388,
+      "room_type": "room"
+    },
+    {
+      "minX": 203,
+      "maxX": 344,
+      "minY": 388,
+      "maxY": 472,
+      "room_type": "room"
+    },
+    {
+      "minX": 344,
+      "maxX": 405,
+      "minY": 283,
+      "maxY": 389,
+      "room_type": "room"
+    },
+    {
+      "minX": 405,
+      "maxX": 500,
+      "minY": 283,
+      "maxY": 334,
+      "room_type": "room"
+    },
+    {
+      "minX": 405,
+      "maxX": 500,
+      "minY": 334,
+      "maxY": 389,
+      "room_type": "room"
+    },
+    {
+      "minX": 500,
+      "maxX": 596,
+      "minY": 283,
+      "maxY": 472,
+      "room_type": "room"
+    },
+    {
+      "minX": 344,
+      "maxX": 500,
+      "minY": 389,
+      "maxY": 472,
+      "room_type": "room"
+    }
+  ]
+}

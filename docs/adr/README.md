@@ -22,3 +22,8 @@ Please list new ADRs here, using the filename format: `NNNN-title.md` (e.g., `00
 - Use the provided ADR template ([`template.md`](template.md)) for consistency.
 - Name your file following the format: `NNNN-title.md` (e.g., `0001-db-emulation.md`).
 - Update the index table above with your ADR.
+
+## Related Documentation
+
+- [../architecture/architecture.md](../architecture/architecture.md) — how these decisions show
+  up in the current system design
