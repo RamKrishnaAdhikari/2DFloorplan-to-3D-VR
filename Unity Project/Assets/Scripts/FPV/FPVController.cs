@@ -47,6 +47,7 @@ public class FPVController : MonoBehaviour
 
         mainCamera.fieldOfView = fieldOfView;
         Cursor.lockState = CursorLockMode.Locked;
+        ApplyPlayerHeight();
     }
 
     void Update()
@@ -149,6 +150,8 @@ public class FPVController : MonoBehaviour
     public float GetMouseSensitivity() => mouseSensitivity;
     public float GetFieldOfView() => fieldOfView;
     public float GetJumpForce() => jumpForce;
+    public float GetPlayerHeightMeters() => playerHeightMeters;
+    public float GetCameraHeightOffset() => cameraHeightOffset;
 
     // Setter methods for settings
     public void SetWalkSpeed(float value) => walkSpeed = Mathf.Max(0.1f, value);
@@ -156,4 +159,47 @@ public class FPVController : MonoBehaviour
     public void SetMouseSensitivity(float value) => mouseSensitivity = Mathf.Max(0.1f, value);
     public void SetFieldOfView(float value) => fieldOfView = Mathf.Clamp(value, 30f, 120f);
     public void SetJumpForce(float value) => jumpForce = Mathf.Max(0.1f, value);
+
+    public void SetPlayerHeightMeters(float value)
+    {
+        playerHeightMeters = Mathf.Max(0.1f, value);
+        ApplyPlayerHeight();
+    }
+
+    public void SetCameraHeightOffset(float value)
+    {
+        cameraHeightOffset = Mathf.Clamp01(value);
+        ApplyPlayerHeight();
+    }
+
+    public void ApplyPlayerHeight()
+    {
+        CapsuleCollider capsule = GetComponent<CapsuleCollider>();
+        if (capsule != null)
+        {
+            capsule.height = playerHeightMeters;
+            capsule.radius = playerHeightMeters * 0.15f;
+            capsule.center = new Vector3(0f, playerHeightMeters / 2f, 0f);
+        }
+
+        if (mainCamera != null)
+        {
+            Vector3 camPos = mainCamera.transform.localPosition;
+            camPos.y = playerHeightMeters * cameraHeightOffset;
+            mainCamera.transform.localPosition = camPos;
+        }
+    }
+
+#if UNITY_EDITOR
+    private void OnValidate()
+    {
+        playerHeightMeters = Mathf.Max(0.1f, playerHeightMeters);
+        cameraHeightOffset = Mathf.Clamp01(cameraHeightOffset);
+
+        if (mainCamera == null)
+            mainCamera = GetComponentInChildren<Camera>();
+
+        ApplyPlayerHeight();
+    }
+#endif
 }
